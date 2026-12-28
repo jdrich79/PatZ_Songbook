@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Campfire songbook</title>
+<meta name="claude:search" content="A sing-along songbook for phones and tablets with a numbered, searchable song index. Singers see large lyrics; guitar players see chords, tab and scanned pages. Has auto-scroll, a picked-song list, text sizing, night and day colors, and downloads once with a group passcode. Deep green with a campfire illustration.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12302a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Songbook">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:dark;--bg:#12302a;--up:#1d443b;--ink:#f6efdc;--soft:#b3c9bd;--hot:#ff8061;--on:#2a0d05;--line:#315a50}
+:root.day{color-scheme:light;--bg:#fff;--up:#e3efe6;--ink:#0d211c;--soft:#48615a;--hot:#c23a17;--on:#fff;--line:#bfd2c7}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 ui-rounded,"Avenir Next",system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,.file{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--up);padding:0 14px}
+button,.file{cursor:pointer;font-weight:600}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.on{background:var(--hot);color:var(--on);border-color:var(--hot)}[hidden]{display:none!important}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.in{max-width:860px;margin:auto;padding:0 16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<style>
+.art{display:block;width:100%;height:170px;background:#1f5a50}
+h1{font-size:34px;line-height:1.05;margin:18px 0 4px}.sub{margin:0 0 14px;color:var(--soft)}
+.tools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}.row{display:flex;gap:8px;flex-wrap:wrap}
+#q{width:100%;margin-bottom:8px;background:var(--up)}.seg{display:flex;flex:1 1 220px}.seg button{flex:1;border-radius:0;padding:0 8px}.seg button:first-child{border-radius:12px 0 0 12px}.seg button:last-child{border-radius:0 12px 12px 0}
+#az{display:flex;overflow-x:auto;gap:4px;margin-top:8px}#az button{flex:none;min-width:44px;padding:0}
+ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;border-bottom:1px solid var(--line);gap:8px}
+li .go{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:none;border:0;padding:10px 0;border-radius:0}
+.go b{font-size:24px;min-width:1.6em;color:var(--hot);font-variant-numeric:tabular-nums}.go small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+h2{font-size:20px;margin:18px 0 4px}#more{margin:22px 0 40px;color:var(--soft)}.file{display:inline-flex;align-items:center;color:var(--ink)}.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.file:focus-within{outline:3px solid var(--hot)}
+</style>
+<main id="home">
+<svg class="art" viewBox="0 0 800 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#174840"/><stop offset="1" stop-color="#4b8c74"/></linearGradient></defs>
+<g id="scene"><rect width="800" height="170" fill="url(#sky)"/><circle cx="545" cy="42" r="19" fill="#f6efdc"/>
+<path d="M0 118Q120 58 240 104T470 84T800 100V170H0Z" fill="#357462"/>
+<g fill="#1c4d43"><path d="M215 150l34-92 34 92zM268 150l26-70 26 70zM500 150l36-100 36 100zM556 150l26-66 26 66zM90 150l40-110 40 110zM640 150l42-108 42 108zM20 150l30-80 30 80zM720 150l30-76 30 76z"/></g>
+<path d="M0 142Q400 122 800 142V170H0Z" fill="#12302a"/><ellipse cx="400" cy="150" rx="92" ry="10" fill="#7a4a35"/>
+<path d="M400 72C404 96 434 108 428 134C425 148 414 151 400 151S374 148 372 132C370 116 390 108 400 72Z" fill="#ff6b4a"/><path d="M401 108C404 122 416 126 413 140C411 149 406 151 400 151S388 148 387 139C386 129 398 124 401 108Z" fill="#ffd9a0"/>
+<path d="M362 156l76-12M362 144l76 12" stroke="#a87149" stroke-width="9" stroke-linecap="round"/></g></svg>
+<div class="in"><h1 id="name"></h1><p class="sub"><span id="count"></span> <span id="off"></span></p>
+<div class="tools"><input id="q" type="search" placeholder="Find by title, number or lyric" aria-label="Find a song" autocomplete="off">
+<div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="sing">Lyrics only</button><button data-mode="play">Guitar</button></div><button data-day></button></div><div id="az"></div></div>
+<section id="picks" hidden><h2>Picked songs</h2><ul id="ql"></ul></section>
+<h2 id="lh">All songs</h2><ul id="list"></ul>
+<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button></div></div>
+</main>
+<style>
+#setup{background:var(--bg)}#setup .in{max-width:520px;padding-block:22px 40px}#setup h1{margin-top:0}#setup p{margin:0 0 16px}
+#setup .big{width:100%;min-height:60px;font-size:20px;margin-bottom:12px}#setup input{width:100%;min-height:60px;font-size:20px;margin:6px 0 12px}
+#setup ol{list-style:none;margin:0 0 20px;padding:0}#setup li{padding:14px 0;gap:16px;font-size:19px;line-height:1.35}#setup li svg{flex:none;width:60px;height:60px;background:var(--up);border-radius:14px;padding:12px;color:var(--hot)}
+.link{background:none;border:0;text-decoration:underline;color:var(--soft);padding:0;font-weight:400}.err{color:var(--hot);font-weight:600}
+progress{width:100%;height:18px;accent-color:var(--hot)}.tick{display:block;width:150px;margin:10px auto 18px}
+</style>
+<main id="setup" hidden><svg class="art" viewBox="0 0 800 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#scene"/></svg><div class="in" id="step"></div></main>
+<style>
+#bar,#ctl{padding:8px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}#bar strong{flex:1;line-height:1.2;overflow-wrap:anywhere}
+#ctl{gap:6px;padding-inline:8px;border:0;border-top:1px solid var(--line);justify-content:center;flex-wrap:wrap;padding-bottom:max(8px,env(safe-area-inset-bottom))}#ctl button{padding:0 10px}#play{min-width:98px}
+#song .in{padding-top:18px;padding-bottom:55vh;font-size:calc(var(--fs)*1px)}.meta{font-size:15px;color:var(--soft);margin:0 0 14px}
+.v{margin:0 0 1.2em}.l{line-height:1.35;margin-bottom:.3em;padding-left:1em;text-indent:-1em}.l>*{text-indent:0}.ch{color:var(--soft);font-size:.72em;font-weight:700}
+.w,.s{display:inline-block;white-space:pre}.w{vertical-align:bottom}.s b{display:block;color:var(--hot);font-size:.78em;line-height:1.15;height:1.15em;padding-right:.25em}
+pre{font:14px/1.3 ui-monospace,Menlo,monospace;overflow-x:auto;background:var(--up);padding:14px;border-radius:12px;margin:0 0 20px}
+.pg{display:block;width:100%;margin-bottom:14px;background:#fff}
+</style>
+<div id="bar" hidden><button id="back">Songs</button><strong id="ttl"></strong><button data-swap></button></div>
+<main id="song" hidden tabindex="-1"><div class="in" id="body"></div></main>
+<div id="ctl" hidden><button id="play">Scroll</button><button id="slow" aria-label="Scroll slower">Slow</button><button id="fast" aria-label="Scroll faster">Fast</button><button id="sm" aria-label="Smaller text">A−</button><button id="lg" aria-label="Larger text">A+</button><button id="next" hidden>Next pick</button></div>
+<script>{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sb-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('sb-'+k,JSON.stringify(v))}catch{}};
+let book={name:"Songbook",songs:[]},cur=null,mode=get('mode',innerWidth>=700?'play':'sing'),fs=get('fs',24),day=get('day',false),picks=get('picks',[]),speeds=get('speeds',{}),run=false,pos=0,last=0,lock=null;
+// The songbook lives in the browser's own database, so it needs no internet.
+const db=(way,val)=>new Promise((ok,no)=>{const o=indexedDB.open('songbook',1);o.onupgradeneeded=()=>o.result.createObjectStore('b');o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const t=o.result.transaction('b',way==='get'?'readonly':'readwrite'),s=t.objectStore('b'),r=way==='get'?s.get('book'):way==='put'?s.put(val,'book'):s.delete('book');t.oncomplete=()=>{ok(r.result);o.result.close()};t.onerror=t.onabort=()=>no(t.error)}});
+const plain=s=>s.body.replace(/\[[^\]]*\]/g,'').replace(/[{}]/g,'');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 \n]/g,'').replace(/\s+/g,' ').trim();
+function check(b){if(!b||!Array.isArray(b.songs)||!b.songs.length)throw Error('no songs');const seen=new Set;
+ const songs=b.songs.map((s,i)=>{const n=Number(s.number)||i+1;if(seen.has(n))throw Error('song number '+n+' is used twice');seen.add(n);
+ return{number:n,title:String(s.title||'Untitled'),artist:String(s.artist||''),key:String(s.key||''),speed:Number(s.speed)||3,body:String(s.body||''),tab:String(s.tab||''),pages:(Array.isArray(s.pages)?s.pages:[]).filter(p=>/^data:image\/(png|jpeg|webp);base64,/.test(p))}});
+ return{name:String(b.name||'Songbook'),songs}}
+const find=n=>book.songs.find(s=>s.number===n);
+function setBook(b){book=check(b);for(const s of book.songs)s.find=norm(s.title+' '+s.artist+' '+plain(s));book.songs.sort((a,b)=>a.title.localeCompare(b.title));picks=picks.filter(find);home()}
+const li=(s,p)=>`<li><button class="go" data-n="${s.number}"><b>${s.number}</b><span>${esc(s.title)}<small>${esc(s.artist)}</small></span></button><button data-pick="${s.number}" class="${!p&&picks.includes(s.number)?'on':''}" aria-label="${picks.includes(s.number)?'Remove':'Pick'} ${esc(s.title)}">${p?'Done':picks.includes(s.number)?'Picked':'Pick'}</button></li>`;
+function home(){if(!book.songs.length)return;const q=norm($('q').value),r=book.songs.filter(s=>!q||(/^\d+$/.test(q)?String(s.number).startsWith(q):s.find.includes(q)));
+ $('name').textContent=book.name;$('count').textContent=book.songs.length+' songs.';$('lh').textContent=q?r.length+' found':'All songs';
+ $('list').innerHTML=r.map(s=>li(s)).join('')||'<li>No match. Try fewer words.</li>';$('picks').hidden=!picks.length;$('ql').innerHTML=picks.map(n=>li(find(n),1)).join('');
+ const L=[...new Set(book.songs.map(s=>s.title[0].toUpperCase()))];$('az').hidden=book.songs.length<30||!!q;$('az').innerHTML=L.map(c=>`<button data-az="${esc(c)}">${esc(c)}</button>`).join('');chrome()}
+function chrome(){document.documentElement.classList.toggle('day',day);for(const b of document.querySelectorAll('[data-mode]')){b.classList.toggle('on',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)}
+ document.querySelector('[data-day]').textContent=day?'Night colors':'Day colors';document.querySelector('[data-swap]').textContent=mode==='sing'?'Guitar':'Lyrics';document.documentElement.style.setProperty('--fs',fs)}
+function line(l,ch){if(/^\{.*\}$/.test(l))return`<div class="l ch">${esc(l.slice(1,-1))}</div>`;if(!ch||!l.includes('['))return`<div class="l">${esc(l.replace(/\[[^\]]*\]/g,''))}</div>`;
+ return'<div class="l">'+l.split(' ').map(w=>'<span class="w">'+w.split(/(?=\[)/).map(p=>{const m=/^\[([^\]]*)\](.*)$/.exec(p);return`<span class="s"><b>${m?esc(m[1]):''}</b>${esc(m?m[2]:p)||' '}</span>`}).join('')+'</span>').join(' ')+'</div>'}
+function draw(){const s=cur,g=mode==='play';$('ttl').textContent=s.number+'. '+s.title;const text=s.body.split(/\n\s*\n/).map(v=>'<div class="v">'+v.split('\n').map(l=>line(l,g)).join('')+'</div>').join('');
+ $('body').innerHTML=`<p class="meta">${esc([s.artist,g&&s.key&&'Key of '+s.key].filter(Boolean).join(' · '))}</p>`+(g&&s.pages.length?s.pages.map((p,i)=>`<img class="pg" alt="Page ${i+1}" src="${esc(p)}">`).join(''):(g&&s.tab?`<pre tabindex="0" aria-label="Guitar tab">${esc(s.tab)}</pre>`:'')+text);
+ $('next').hidden=!picks.some(n=>n!==s.number);chrome()}
+function route(){const m=/^#song-(\d+)$/.exec(location.hash);cur=m&&find(+m[1])||null;stop();$('home').hidden=!!cur;for(const i of['song','bar','ctl'])$(i).hidden=!cur;if(cur){draw();$('song').scrollTop=0;$('song').focus({preventScroll:true});awake()}else{home();lock?.release?.().catch(()=>{});lock=null}}
+async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch{}}
+const spd=()=>speeds[book.name+cur.number]??cur.speed;
+function label(){$('play').textContent=run?'Pause · '+spd():'Scroll · '+(cur?spd():'')}
+function stop(){run=false;$('play').classList.remove('on');label()}
+function tick(t){if(!run)return;const e=$('song');if(Math.abs(e.scrollTop-pos)>3)pos=e.scrollTop;pos+=Math.min(t-last,100)/1000*spd()*7;last=t;e.scrollTop=pos;if(e.scrollTop+e.clientHeight>=e.scrollHeight-1)return stop();requestAnimationFrame(tick)}
+function toggle(){if(run)return stop();run=true;pos=$('song').scrollTop;last=performance.now();$('play').classList.add('on');label();requestAnimationFrame(tick)}
+function speed(d){speeds[book.name+cur.number]=Math.max(1,Math.min(12,spd()+d));put('speeds',speeds);label()}
+function size(d){fs=Math.max(16,Math.min(48,fs+d));put('fs',fs);chrome()}
+function setMode(m){mode=m;put('mode',m);cur?draw():chrome()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.n)location.hash='song-'+d.n;else if(d.pick){const n=+d.pick;picks=picks.includes(n)?picks.filter(x=>x!==n):[...picks,n];put('picks',picks);home()}
+ else if(d.mode)setMode(d.mode);else if('swap'in d)setMode(mode==='sing'?'play':'sing');else if('day'in d){day=!day;put('day',day);chrome()}
+ else if(d.az){const i=book.songs.findIndex(s=>s.title[0].toUpperCase()===d.az);$('list').children[i].style.scrollMarginTop='170px';$('list').children[i].scrollIntoView()}});
+$('q').addEventListener('input',home);$('back').onclick=()=>location.hash='songs';$('play').onclick=toggle;$('slow').onclick=()=>speed(-1);$('fast').onclick=()=>speed(1);$('sm').onclick=()=>size(-2);$('lg').onclick=()=>size(2);
+$('next').onclick=()=>{const i=picks.indexOf(cur.number),n=i<0?picks[0]:picks[(i+1)%picks.length];if(i>=0){picks=picks.filter(x=>x!==cur.number);put('picks',picks)}location.hash='song-'+n};
+// Bluetooth page-turn pedals act as a keyboard and send these keys.
+addEventListener('keydown',e=>{if(!cur||e.target.closest('pre'))return;const d={PageDown:1,ArrowDown:1,ArrowRight:1,PageUp:-1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();$('song').scrollBy({top:d*$('song').clientHeight*.8,behavior:'smooth'})}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();toggle()}});
+
+// ---- Setup: install, passcode, download, check ----
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),droid=/Android/.test(ua);
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,inapp=/FBAN|FBAV|Instagram|Snapchat|; wv\)/.test(ua);
+let ask=null,screen0='';
+const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={share:ic('<path d="M8 9H5v12h14V9h-3M12 15V3M8 7l4-4 4 4"/>'),add:ic('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'),dots:ic('<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/>'),fire:ic('<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 3-4 3-7 2 1 3 2 3 4 1-2 1-5 0-8z"/>')};
+const show=(name,html)=>{screen0=name;for(const i of['home','song','bar','ctl'])$(i).hidden=true;$('setup').hidden=false;$('step').innerHTML=html;$('setup').scrollTop=0};
+const steps=a=>'<ol>'+a.map(([i,t])=>`<li>${I[i]}<span>${t}</span></li>`).join('')+'</ol>';
+const skip='<button class="link" id="skip">Use it in the browser instead</button>';
+function install(){chrome();
+ if(inapp)return show('install','<h1>Open this in your browser</h1><p>This app’s built-in browser can’t install the songbook. Tap the menu and choose <b>Open in '+(ios?'Safari':'Chrome')+'</b>, or go back to the text message and tap the link there.</p>'+skip);
+ if(ios)return show('install','<h1>Add the songbook to your iPhone or iPad</h1><p>Three taps, then it works with no service.</p>'+steps([['share','Tap <b>Share</b>. If you don’t see it, tap the <b>⋯</b> button first.'],['add','Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.'],['fire','Go to your home screen and open the new <b>Songbook</b> icon.']])+skip);
+ if(ask)return show('install','<h1>Get the songbook</h1><p>It’s free, and it works with no service.</p><button class="big on" id="inst">Install songbook</button>'+skip);
+ show('install','<h1>Get the songbook</h1><p>'+(droid?'Three taps, then it works with no service.':'It’s made for phones and tablets. Open this link on yours, or install it here.')+'</p>'+steps([['dots','Tap the browser <b>menu</b>.'],['add','Tap <b>Add to Home screen</b> or <b>Install</b>.'],['fire','Open the new <b>Songbook</b> icon.']])+skip)}
+function code(msg){chrome();show('code',`<h1>Enter the group passcode</h1><p>It’s in the text message with the link. You need internet for this step only.</p><form id="cf"><label for="pass">Passcode</label><input id="pass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><p class="err" role="alert">${esc(msg||'')}</p><button class="big on">Download the songs</button></form>${book.songs.length?'<button class="link" id="cancel">Back to songs</button>':''}`)}
+function ready(n){show('ready',`<svg class="tick" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ff8061"/><path d="M28 52l15 15 30-34" fill="none" stroke="#2a0d05" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Ready for camp</h1><p>All ${n} songs are saved on this device. They’ll open with no service.</p><button class="big on" id="open">Open the songbook</button><p>Don’t delete the icon before the trip, or the songs go with it.</p>`)}
+const cleanCode=p=>p.trim().toLowerCase().replace(/\s+/g,'-');
+async function download(pass){let stage='net';try{
+ show('load','<h1>Getting your songs</h1><p>Keep this open until you see the check mark.</p><progress id="pr" max="1"></progress>');
+ const res=await fetch('songs.enc',{cache:'no-store'});if(!res.ok)throw Error();
+ const total=+res.headers.get('content-length'),parts=[];let got=0;const rd=res.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(total&&$('pr'))$('pr').value=Math.min(1,got/total)}
+ const d=new Uint8Array(await new Blob(parts).arrayBuffer());
+ stage='pass';const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(cleanCode(pass)),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+ const b=check(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28)))));
+ stage='save';await db('put',b);const back=await db('get');if(back?.songs?.length!==b.songs.length)throw Error();navigator.storage?.persist?.().catch(()=>{});
+ stage='app';await Promise.race([offline,new Promise((_,no)=>setTimeout(()=>no(Error()),20000))]);
+ setBook(b);ready(b.songs.length)
+}catch{code({net:'Couldn’t reach the songs. Check your internet and try again.',pass:'That passcode didn’t work. Check the text message and try again.',save:'This device couldn’t save the songs. Free up some space, or turn off private browsing, and try again.',app:'The songs saved, but the app itself didn’t finish saving. Try again on Wi-Fi.'}[stage])}}
+const offline=(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready})();offline.catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(screen0==='install')install()});
+addEventListener('appinstalled',()=>{if(screen0==='install')show('done','<h1>Installed</h1><p>Now go to your home screen and open the new <b>Songbook</b> icon. You’ll enter the group passcode there.</p>'+steps([['fire','Look for this campfire icon. It can take a minute to appear.']]))});
+document.addEventListener('click',async e=>{const i=e.target.closest('button')?.id;
+ if(i==='inst'&&ask){const a=ask;ask=null;a.prompt();const c=await a.userChoice.catch(()=>null);if(c?.outcome!=='accepted')install()}
+ else if(i==='skip'||i==='update')code();else if(i==='cancel'||i==='open'){screen0='';$('setup').hidden=true;route()}});
+document.addEventListener('input',e=>{if(e.target.id==='pass')document.querySelector('.err').textContent=''});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='cf')download($('pass').value)});
+addEventListener('hashchange',()=>{if($('setup').hidden)route()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)awake()});
+(async()=>{let b;try{b=await db('get')}catch{}if(b){setBook(b);route();offline.then(()=>$('off').textContent='Saved for offline.',()=>{})}else if(installed)code();else install()})();
+}</script></body></html>
