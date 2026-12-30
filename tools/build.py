@@ -51,6 +51,9 @@ if __name__ == '__main__':
     record = json.load(open(path)) if os.path.exists(path) else {}
     record = assign(book['songs'], record, '--rename' in sys.argv)
     book['codeset'] = 2
+    ver = os.path.join(ROOT, 'songs.ver')
+    book['release'] = (json.load(open(ver))['release'] if os.path.exists(ver) else 0) + 1
     open(os.path.join(ROOT, 'songs.enc'), 'wb').write(lock(json.dumps(book).encode(), args[1]))
     json.dump(record, open(path, 'w'), indent=1)
-    print(len(book['songs']), 'songs built,', len(record), 'codes on record')
+    json.dump({'release': book['release']}, open(ver, 'w'))
+    print('release', book['release'], '-', len(book['songs']), 'songs built,', len(record), 'codes on record')

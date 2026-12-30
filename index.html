@@ -39,11 +39,11 @@ h2{font-size:20px;margin:18px 0 4px}#more{margin:22px 0 40px;color:var(--soft)}.
 <path d="M0 142Q400 122 800 142V170H0Z" fill="#12302a"/><ellipse cx="400" cy="150" rx="92" ry="10" fill="#7a4a35"/>
 <path d="M400 72C404 96 434 108 428 134C425 148 414 151 400 151S374 148 372 132C370 116 390 108 400 72Z" fill="#ff6b4a"/><path d="M401 108C404 122 416 126 413 140C411 149 406 151 400 151S388 148 387 139C386 129 398 124 401 108Z" fill="#ffd9a0"/>
 <path d="M362 156l76-12M362 144l76 12" stroke="#a87149" stroke-width="9" stroke-linecap="round"/></g></svg>
-<div class="in"><h1 id="name"></h1><p class="sub"><span id="count"></span> <span id="off"></span></p>
+<div class="in"><h1 id="name"></h1><p class="sub"><span id="count"></span> <span id="off"></span><br><span id="fresh"></span></p>
 <div class="tools"><input id="q" type="search" placeholder="Song code or name" enterkeyhint="go" autocorrect="off" aria-label="Find a song" autocomplete="off">
 <div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="sing">Lyrics only</button><button data-mode="play">Guitar</button></div><button data-day></button></div><div id="az"></div></div>
 <h2 id="lh">All songs, A to Z</h2><ul id="list"></ul>
-<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button><p>App version 5</p></div></div>
+<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button><p>App version 6</p></div></div>
 </main>
 <style>
 #setup{background:var(--bg)}#setup .in{max-width:520px;padding-block:22px 40px}#setup h1{margin-top:0}#setup p{margin:0 0 16px}
@@ -71,14 +71,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sb-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('sb-'+k,JSON.stringify(v))}catch{}};
 let book={name:"Songbook",songs:[]},cur=null,mode=get('mode',innerWidth>=700?'play':'sing'),fs=get('fs',24),day=get('day',false),speeds=get('speeds',{}),run=false,pos=0,last=0,lock=null;
 // The songbook lives in the browser's own database, so it needs no internet.
-const db=(way,val)=>new Promise((ok,no)=>{const o=indexedDB.open('songbook',1);o.onupgradeneeded=()=>o.result.createObjectStore('b');o.onerror=()=>no(o.error);
- o.onsuccess=()=>{const t=o.result.transaction('b',way==='get'?'readonly':'readwrite'),s=t.objectStore('b'),r=way==='get'?s.get('book'):way==='put'?s.put(val,'book'):s.delete('book');t.oncomplete=()=>{ok(r.result);o.result.close()};t.onerror=t.onabort=()=>no(t.error)}});
+const db=(way,val,k='book')=>new Promise((ok,no)=>{const o=indexedDB.open('songbook',1);o.onupgradeneeded=()=>o.result.createObjectStore('b');o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const t=o.result.transaction('b',way==='get'?'readonly':'readwrite'),s=t.objectStore('b'),r=way==='get'?s.get(k):way==='put'?s.put(val,k):s.delete(k);t.oncomplete=()=>{ok(r.result);o.result.close()};t.onerror=t.onabort=()=>no(t.error)}});
 const plain=s=>s.body.replace(/\[[^\]]*\]/g,'').replace(/[{}]/g,'');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 \n]/g,'').replace(/\s+/g,' ').trim();
 function check(b){if(!b||!Array.isArray(b.songs)||!b.songs.length)throw Error('no songs');const seen=new Set;
  const songs=b.songs.map((s,i)=>{const n=Number(s.number)||i+1;if(seen.has(n))throw Error('song number '+n+' is used twice');seen.add(n);
  return{number:n,title:String(s.title||'Untitled'),artist:String(s.artist||''),key:String(s.key||''),speed:Number(s.speed)||3,code:String(s.code||'').toUpperCase(),body:String(s.body||''),tab:String(s.tab||''),pages:(Array.isArray(s.pages)?s.pages:[]).filter(p=>/^data:image\/(png|jpeg|webp);base64,/.test(p))}});
- return{name:String(b.name||'Songbook'),codeset:Number(b.codeset)||0,songs}}
+ return{name:String(b.name||'Songbook'),codeset:Number(b.codeset)||0,release:Number(b.release)||0,songs}}
 const bare=t=>t.replace(/^(the|an?) /i,'').replace(/[^a-z0-9]/gi,'');
 // One short code per song, such as W2: the title's first letter, then its place under that letter.
 // The songbook file sets the codes and they never change. The first files had none, so those 16 songs are listed here by id.
@@ -140,18 +140,40 @@ function install(){chrome();
 function code(msg){chrome();show('code',`<h1>Enter the group passcode</h1><p>It’s in the text message with the link. You need internet for this step only.</p><form id="cf"><label for="pass">Passcode</label><input id="pass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><p class="err" role="alert">${esc(msg||'')}</p><button class="big on">Download the songs</button></form>${book.songs.length?'<button class="link" id="cancel">Back to songs</button>':''}`)}
 function ready(n){show('ready',`<svg class="tick" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ff8061"/><path d="M28 52l15 15 30-34" fill="none" stroke="#2a0d05" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Ready for camp</h1><p>All ${n} songs are saved on this device. They’ll open with no service.</p><button class="big on" id="open">Open the songbook</button><p>Don’t delete the icon before the trip, or the songs go with it.</p>`)}
 const cleanCode=p=>p.trim().toLowerCase().replace(/\s+/g,'-');
+const makeKey=pass=>crypto.subtle.importKey('raw',new TextEncoder().encode(cleanCode(pass)),'PBKDF2',false,['deriveKey']);
+async function fetchSongs(onpart,signal){const res=await fetch('songs.enc',{cache:'no-store',signal});if(!res.ok)throw Error();
+ const total=+res.headers.get('content-length'),parts=[];let got=0;const rd=res.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onpart?.(got,total)}
+ return new Uint8Array(await new Blob(parts).arrayBuffer())}
+async function unlock(d,raw){const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+ return check(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28)))))}
+async function save(b){await db('put',b);const back=await db('get');if(back?.songs?.length!==b.songs.length)throw Error()}
 async function download(pass){let stage='net';try{
  show('load','<h1>Getting your songs</h1><p>Keep this open until you see the check mark.</p><progress id="pr" max="1"></progress>');
- const res=await fetch('songs.enc',{cache:'no-store'});if(!res.ok)throw Error();
- const total=+res.headers.get('content-length'),parts=[];let got=0;const rd=res.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(total&&$('pr'))$('pr').value=Math.min(1,got/total)}
- const d=new Uint8Array(await new Blob(parts).arrayBuffer());
- stage='pass';const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(cleanCode(pass)),'PBKDF2',false,['deriveKey']);
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},raw,{name:'AES-GCM',length:256},false,['decrypt']);
- const b=check(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28)))));
- stage='save';await db('put',b);const back=await db('get');if(back?.songs?.length!==b.songs.length)throw Error();navigator.storage?.persist?.().catch(()=>{});
+ const d=await fetchSongs((got,total)=>{if(total&&$('pr'))$('pr').value=Math.min(1,got/total)});
+ stage='pass';const raw=await makeKey(pass),b=await unlock(d,raw);
+ stage='save';await save(b);await db('put',raw,'key').catch(()=>{});note('ok');navigator.storage?.persist?.().catch(()=>{});
  stage='app';await Promise.race([offline,new Promise((_,no)=>setTimeout(()=>no(Error()),20000))]);
  setBook(b);ready(b.songs.length)
 }catch{code({net:'Couldn’t reach the songs. Check your internet and try again.',pass:'That passcode didn’t work. Check the text message and try again.',save:'This device couldn’t save the songs. Free up some space, or turn off private browsing, and try again.',app:'The songs saved, but the app itself didn’t finish saving. Try again on Wi-Fi.'}[stage])}}
+// Quiet song updates. The saved songbook is always used first and is replaced only by a newer one
+// that has fully downloaded and opened, so no signal or a dropped signal changes nothing.
+let busy=false,lastTry=0,waiting=null;
+function note(x){if(x==='ok')put('checked',Date.now());put('state',x);status()}
+function status(){const t=get('checked',0),x=get('state','');$('off').textContent='Saved for offline.';
+ $('fresh').textContent=(book.release?'Songbook '+book.release+'. ':'')+(x==='pass'?'The group passcode has changed. Tap Get the latest songs.':x==='behind'?'Newer songs are waiting. Open this again with a good signal to get them.':x==='nokey'?'Tap Get the latest songs once to turn on automatic updates.':t?'Up to date as of '+new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'.':'')}
+function showNew(){if(waiting&&!cur){const b=waiting;waiting=null;setBook(b);status()}}
+async function refresh(){if(busy||!book.songs.length||!$('setup').hidden||navigator.onLine===false||Date.now()-lastTry<60000)return;busy=true;lastTry=Date.now();
+ const stop=new AbortController,slow=setTimeout(()=>stop.abort(),10000);
+ try{const raw=await db('get',0,'key');if(!raw)return note('nokey');
+  const res=await fetch('songs.ver',{cache:'no-store',signal:stop.signal});if(!res.ok)return;const{release}=await res.json();clearTimeout(slow);
+  if(!(release>book.release))return note('ok');
+  note('behind');
+  const long=setTimeout(()=>stop.abort(),600000);let d;try{d=await fetchSongs(null,stop.signal)}finally{clearTimeout(long)}
+  let b;try{b=await unlock(d,raw)}catch{return note('pass')}
+  if(b.release<release)return;await save(b);waiting=b;note('ok');showNew()
+ }catch{}finally{clearTimeout(slow);busy=false}}
+addEventListener('online',()=>{lastTry=0;refresh()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 const offline=(async()=>{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready})();offline.catch(()=>{});
 // When a new version of the app arrives, switch to it, but never in the middle of a song or setup.
 let fresh=false;const swap=()=>{if(fresh&&!cur&&$('setup').hidden&&!$('q').value){fresh=false;location.reload()}};
@@ -161,9 +183,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(screen0==
 addEventListener('appinstalled',()=>{if(screen0==='install')show('done','<h1>Installed</h1><p>Now go to your home screen and open the new <b>Songbook</b> icon. You’ll enter the group passcode there.</p>'+steps([['fire','Look for this campfire icon. It can take a minute to appear.']]))});
 document.addEventListener('click',async e=>{const i=e.target.closest('button')?.id;
  if(i==='inst'&&ask){const a=ask;ask=null;a.prompt();const c=await a.userChoice.catch(()=>null);if(c?.outcome!=='accepted')install()}
- else if(i==='skip'||i==='update')code();else if(i==='cancel'||i==='open'){screen0='';$('setup').hidden=true;route()}});
+ else if(i==='skip'||i==='update')code();else if(i==='cancel'||i==='open'){screen0='';$('setup').hidden=true;route();status()}});
 document.addEventListener('input',e=>{if(e.target.id==='pass')document.querySelector('.err').textContent=''});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='cf')download($('pass').value)});
-addEventListener('hashchange',()=>{if($('setup').hidden){route();swap()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)awake()});
-(async()=>{let b;try{b=await db('get')}catch{}if(b){setBook(b);route();offline.then(()=>$('off').textContent='Saved for offline.',()=>{})}else if(installed)code();else install()})();
+addEventListener('hashchange',()=>{if($('setup').hidden){route();showNew();swap()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)awake()});
+(async()=>{let b;try{b=await db('get')}catch{}if(b){setBook(b);route();offline.then(()=>{status();refresh()},()=>{status();refresh()})}else if(installed)code();else install()})();
 }</script></body></html>
