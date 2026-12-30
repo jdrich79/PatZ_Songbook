@@ -40,18 +40,20 @@ h2{font-size:20px;margin:18px 0 4px}#more{margin:22px 0 40px;color:var(--soft)}.
 <path d="M400 72C404 96 434 108 428 134C425 148 414 151 400 151S374 148 372 132C370 116 390 108 400 72Z" fill="#ff6b4a"/><path d="M401 108C404 122 416 126 413 140C411 149 406 151 400 151S388 148 387 139C386 129 398 124 401 108Z" fill="#ffd9a0"/>
 <path d="M362 156l76-12M362 144l76 12" stroke="#a87149" stroke-width="9" stroke-linecap="round"/></g></svg>
 <div class="in"><h1 id="name"></h1><p class="sub"><span id="count"></span> <span id="off"></span><br><span id="fresh"></span></p>
-<div id="warn" hidden><strong><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4L42 39H2Z" fill="#1d1600" stroke="#1d1600" stroke-width="4" stroke-linejoin="round"/><path d="M22 16v11M22 33v.01" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/></svg>Not ready for camp yet</strong>Your songs could be erased before the trip. Add the songbook to your home screen to keep them.<button data-how>Add to my home screen</button></div>
+<div id="warn" hidden><strong><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4L42 39H2Z" fill="#1d1600" stroke="#1d1600" stroke-width="4" stroke-linejoin="round"/><path d="M22 16v11M22 33v.01" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/></svg><span id="wh"></span></strong><span id="wt"></span><button data-how id="wb"></button></div>
+<div id="good" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#04220f"/><path d="M12 23l7 7 13-15" fill="none" stroke="#2fbf71" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Ready for camp</strong><span id="gt"></span></span></div>
 <div class="tools"><input id="q" type="search" placeholder="Song code or name" enterkeyhint="go" autocorrect="off" aria-label="Find a song" autocomplete="off">
 <div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="sing">Lyrics only</button><button data-mode="play">Guitar</button></div><button data-day></button></div><div id="az"></div></div>
 <h2 id="lh">All songs, A to Z</h2><ul id="list"></ul>
-<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button><p>App version 10</p></div></div>
+<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button><p>App version 11</p></div></div>
 </main>
 <style>
 #setup{background:var(--bg)}#setup .art{height:100px}#setup .art+.in{padding-top:14px}#setup .in{max-width:520px;padding-block:22px 40px}#setup h1{margin-top:0}#setup p{margin:0 0 16px}
 #setup .big{width:100%;min-height:60px;font-size:20px;margin-bottom:12px}#setup input{width:100%;min-height:60px;font-size:20px;margin:6px 0 12px}
 #setup ol{list-style:none;margin:0 0 20px;padding:0}#setup li{padding:14px 0;gap:16px;font-size:19px;line-height:1.35}#setup li svg{flex:none;width:60px;height:60px;background:var(--up);border-radius:14px;padding:12px;color:var(--hot)}
 .pic{display:block;width:100%;height:auto;margin:0 0 4px}.pic text{font:600 13px system-ui,sans-serif;fill:var(--ink)}#setup li>b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--hot);color:var(--on);display:grid;place-items:center}
-#url{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}#warn{background:#ffd23f;color:#1d1600;border-radius:16px;padding:18px;margin:4px 0 18px;font-size:18px;line-height:1.35}#warn strong{display:flex;align-items:center;gap:12px;font-size:26px;line-height:1.1;margin-bottom:8px}#warn svg{flex:none;width:44px;height:44px}#warn button{width:100%;min-height:62px;margin-top:14px;font-size:21px;font-weight:700;background:#1d1600;color:#fff;border:0}#warn button:focus-visible{outline-color:#1d1600}
+#url{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}#good{display:flex;align-items:center;gap:14px;background:#2fbf71;color:#04220f;border-radius:16px;padding:14px 18px;margin:4px 0 18px;line-height:1.3}#good strong{display:block;font-size:24px;line-height:1.15}#good svg{flex:none;width:44px;height:44px}#fresh button{display:block;margin:8px 0 0}
+#warn{background:#ffd23f;color:#1d1600;border-radius:16px;padding:18px;margin:4px 0 18px;font-size:18px;line-height:1.35}#warn strong{display:flex;align-items:center;gap:12px;font-size:26px;line-height:1.1;margin-bottom:8px}#warn svg{flex:none;width:44px;height:44px}#warn button{width:100%;min-height:62px;margin-top:14px;font-size:21px;font-weight:700;background:#1d1600;color:#fff;border:0}#warn button:focus-visible{outline-color:#1d1600}
 .link{min-height:44px;background:none;border:0;text-decoration:underline;color:var(--soft);padding:0;font-weight:400}.err{color:var(--hot);font-weight:600}
 progress{width:100%;height:18px;accent-color:var(--hot)}.tick{display:block;width:150px;margin:10px auto 18px}
 </style>
@@ -181,8 +183,15 @@ async function download(pass){let stage='net';try{
 // that has fully downloaded and opened, so no signal or a dropped signal changes nothing.
 let busy=false,lastTry=0,waiting=null;
 function note(x){if(x==='ok')put('checked',Date.now());put('state',x);status()}
-function status(){$('warn').hidden=!(ios&&!installed);const t=get('checked',0),x=get('state','');$('off').textContent=ios&&!installed?'':'Saved for offline.';
- $('fresh').textContent=(book.release?'Songbook '+book.release+'. ':'')+(x==='pass'?'The group passcode has changed. Tap Get the latest songs.':x==='behind'?'Newer songs are waiting. Open this again with a good signal to get them.':x==='nokey'?'Tap Get the latest songs once to turn on automatic updates.':t?'Up to date as of '+new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'.':'')}
+// "Ready for camp" shows only in the installed app, after checking that the app and the songs are really stored.
+async function stored(){try{const v=await db('get'),page=await caches.match('index.html');return!!(page&&v?.songs?.length===book.songs.length&&navigator.serviceWorker?.controller)}catch{return false}}
+async function status(){const t=get('checked',0),x=get('state',''),n=book.songs.length,ok=await stored();
+ $('good').hidden=!(installed&&ok);$('gt').textContent=`All ${n} songs are saved. Works with no service.`;
+ $('warn').hidden=installed&&ok;
+ if(installed){$('wh').textContent='Not ready for camp yet';$('wt').textContent='This device hasn’t finished saving. Stay online, close the songbook, and open it again.';$('wb').hidden=true}
+ else if(ios){$('wh').textContent='Not ready for camp yet';$('wt').textContent='Your songs could be erased before the trip. Add the songbook to your home screen to keep them.';$('wb').textContent='Add to my home screen'}
+ else{$('wh').textContent='You’re in the web browser';$('wt').textContent=ask?'Install the songbook so it’s easy to open at camp.':'For camp, open the Songbook icon on your home screen. It will say “Ready for camp.” No icon yet? Add it here.';$('wb').textContent=ask?'Install songbook':'Add to my home screen'}
+ $('off').textContent='';$('fresh').innerHTML=esc((book.release?'Songbook '+book.release+'. ':'')+(x==='pass'?'The group passcode has changed.':x==='behind'?'Newer songs are waiting. Open this again with a good signal to get them.':x==='nokey'?'Automatic updates are off.':t?'Up to date as of '+new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'.':''))+(x==='nokey'||x==='pass'?`<button data-upd>${x==='pass'?'Enter the new passcode':'Turn on automatic updates'}</button>`:'')}
 function showNew(){if(waiting&&!cur){const b=waiting;waiting=null;setBook(b);status()}}
 async function refresh(){if(busy||!book.songs.length||!$('setup').hidden||navigator.onLine===false||Date.now()-lastTry<60000)return;busy=true;lastTry=Date.now();
  const stop=new AbortController,slow=setTimeout(()=>stop.abort(),10000);
@@ -201,11 +210,12 @@ const offline=(async()=>{await navigator.serviceWorker.register('sw.js',{updateV
 let fresh=false;const swap=()=>{if(fresh&&!cur&&$('setup').hidden&&!$('q').value){fresh=false;location.reload()}};
 if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{fresh=true;swap()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker?.getRegistration().then(x=>x?.update()).catch(()=>{})});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(screen0==='install')install()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(screen0==='install')install();else if(book.songs.length)status()});
 addEventListener('appinstalled',()=>{if(screen0==='install')show('done','<h1>Installed</h1><p>Now go to your home screen and open the new <b>Songbook</b> icon. You’ll enter the group passcode there.</p>'+steps([['fire','Look for this campfire icon. It can take a minute to appear.']]))});
 document.addEventListener('click',async e=>{const i=e.target.closest('button')?.id;
  if(i==='inst'&&ask){const a=ask;ask=null;a.prompt();const c=await a.userChoice.catch(()=>null);if(c?.outcome!=='accepted')install()}
  else if(i==='skip'&&book.songs.length){$('setup').hidden=true;screen0='';route();status()}else if(i==='skip'||i==='update')code();else if(i==='copy'){const u=location.origin+location.pathname;$('url').textContent=u;try{await navigator.clipboard.writeText(u);$('copy').textContent='Copied. Now open Safari and paste it.'}catch{$('copy').textContent='Press and hold the link below to copy it'}}
+ else if(e.target.closest('[data-upd]'))code();
  else if(e.target.closest('[data-how]'))install();else if(e.target.closest('[data-look]'))iosSteps(e.target.closest('[data-look]').dataset.look);else if(i==='cancel'||i==='open'){screen0='';$('setup').hidden=true;route();status()}});
 document.addEventListener('input',e=>{if(e.target.id==='pass')document.querySelector('.err').textContent=''});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='cf')download($('pass').value)});
