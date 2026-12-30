@@ -40,16 +40,19 @@ h2{font-size:20px;margin:18px 0 4px}#more{margin:22px 0 40px;color:var(--soft)}.
 <path d="M400 72C404 96 434 108 428 134C425 148 414 151 400 151S374 148 372 132C370 116 390 108 400 72Z" fill="#ff6b4a"/><path d="M401 108C404 122 416 126 413 140C411 149 406 151 400 151S388 148 387 139C386 129 398 124 401 108Z" fill="#ffd9a0"/>
 <path d="M362 156l76-12M362 144l76 12" stroke="#a87149" stroke-width="9" stroke-linecap="round"/></g></svg>
 <div class="in"><h1 id="name"></h1><p class="sub"><span id="count"></span> <span id="off"></span><br><span id="fresh"></span></p>
+<div id="warn" hidden><b>Not ready for camp yet.</b> Add the songbook to your home screen so your songs don’t get erased.<button class="on" data-how>Show me how</button></div>
 <div class="tools"><input id="q" type="search" placeholder="Song code or name" enterkeyhint="go" autocorrect="off" aria-label="Find a song" autocomplete="off">
 <div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="sing">Lyrics only</button><button data-mode="play">Guitar</button></div><button data-day></button></div><div id="az"></div></div>
 <h2 id="lh">All songs, A to Z</h2><ul id="list"></ul>
-<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button><p>App version 6</p></div></div>
+<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button><p>App version 7</p></div></div>
 </main>
 <style>
-#setup{background:var(--bg)}#setup .in{max-width:520px;padding-block:22px 40px}#setup h1{margin-top:0}#setup p{margin:0 0 16px}
+#setup{background:var(--bg)}#setup .art{height:100px}#setup .art+.in{padding-top:14px}#setup .in{max-width:520px;padding-block:22px 40px}#setup h1{margin-top:0}#setup p{margin:0 0 16px}
 #setup .big{width:100%;min-height:60px;font-size:20px;margin-bottom:12px}#setup input{width:100%;min-height:60px;font-size:20px;margin:6px 0 12px}
 #setup ol{list-style:none;margin:0 0 20px;padding:0}#setup li{padding:14px 0;gap:16px;font-size:19px;line-height:1.35}#setup li svg{flex:none;width:60px;height:60px;background:var(--up);border-radius:14px;padding:12px;color:var(--hot)}
-.link{background:none;border:0;text-decoration:underline;color:var(--soft);padding:0;font-weight:400}.err{color:var(--hot);font-weight:600}
+.pic{display:block;width:100%;height:auto;margin:0 0 4px}.pic text{font:600 13px system-ui,sans-serif;fill:var(--ink)}#setup li>b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--hot);color:var(--on);display:grid;place-items:center}
+#warn{background:var(--up);border-radius:12px;padding:14px;margin:0 0 14px}#warn button{width:100%;margin-top:10px}
+.link{min-height:44px;background:none;border:0;text-decoration:underline;color:var(--soft);padding:0;font-weight:400}.err{color:var(--hot);font-weight:600}
 progress{width:100%;height:18px;accent-color:var(--hot)}.tick{display:block;width:150px;margin:10px auto 18px}
 </style>
 <main id="setup" hidden><svg class="art" viewBox="0 0 800 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#scene"/></svg><div class="in" id="step"></div></main>
@@ -125,20 +128,35 @@ addEventListener('keydown',e=>{if(!cur||e.target.closest('pre'))return;const d={
 
 // ---- Setup: install, passcode, download, check ----
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),droid=/Android/.test(ua);
-const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,inapp=/FBAN|FBAV|Instagram|Snapchat|; wv\)/.test(ua);
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,inapp=/FBAN|FBAV|Instagram|Snapchat|; wv\)/.test(ua)||(ios&&!/Safari\//.test(ua));
+const ipad=/iPad/.test(ua)||(ios&&!/iPhone|iPod/.test(ua)),otherIos=/CriOS|FxiOS|EdgiOS/.test(ua),safari=+(/Version\/(\d+)/.exec(ua)||[])[1]||0;
 let ask=null,screen0='';
 const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I={share:ic('<path d="M8 9H5v12h14V9h-3M12 15V3M8 7l4-4 4 4"/>'),add:ic('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'),dots:ic('<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/>'),fire:ic('<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 3-4 3-7 2 1 3 2 3 4 1-2 1-5 0-8z"/>')};
 const show=(name,html)=>{screen0=name;for(const i of['home','song','bar','ctl'])$(i).hidden=true;$('setup').hidden=false;$('step').innerHTML=html;$('setup').scrollTop=0};
 const steps=a=>'<ol>'+a.map(([i,t])=>`<li>${I[i]}<span>${t}</span></li>`).join('')+'</ol>';
 const skip='<button class="link" id="skip">Use it in the browser instead</button>';
+// Simple drawings of where the button sits, one per iPhone or iPad layout.
+const ring=(x,y)=>`<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="var(--hot)" stroke-width="4"/>`,shareAt=(x,y)=>`<path d="M${x-5} ${y-3}h-4v13h18v-13h-4M${x} ${y+4}v-15M${x-5} ${y-7}l5-5 5 5" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+const phone=x=>`<svg class="pic" viewBox="0 0 340 130" role="img" aria-label="Where to tap">${x}</svg>`,bar=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="36" rx="18" fill="var(--up)"/>`;
+const LOOK={dots:{pic:phone(`<path d="M20 0V104Q20 126 42 126H298Q320 126 320 104V0" fill="none" stroke="var(--line)" stroke-width="3"/><text x="170" y="34" text-anchor="middle">Bottom of your screen</text>${bar(80,66,176)}<text x="168" y="89" text-anchor="middle">jdrich79.github.io</text><circle cx="54" cy="84" r="18" fill="var(--up)"/><path d="M57 77l-7 7 7 7" fill="none" stroke="var(--ink)" stroke-width="2.4"/><circle cx="286" cy="84" r="18" fill="var(--up)"/><path d="M278 84h.01M286 84h.01M294 84h.01" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>${ring(286,84)}`),
+ steps:['Tap the <b>⋯</b> button at the bottom right.','Tap <b>Share</b> in the menu that opens.']},
+ bottom:{pic:phone(`<path d="M20 0V104Q20 126 42 126H298Q320 126 320 104V0" fill="none" stroke="var(--line)" stroke-width="3"/>${bar(40,10,260)}<text x="170" y="33" text-anchor="middle">jdrich79.github.io</text>${shareAt(170,88)}${ring(170,88)}<path d="M62 78l-8 9 8 9M112 78l8 9-8 9M222 77h14v20l-7-6-7 6zM276 78h16v18h-16z" fill="none" stroke="var(--line)" stroke-width="2.4"/>`),
+ steps:['Tap the <b>Share</b> button in the middle at the bottom. If you don’t see it, scroll up a little.']},
+ top:{pic:phone(`<path d="M20 130V26Q20 4 42 4H298Q320 4 320 26V130" fill="none" stroke="var(--line)" stroke-width="3"/>${bar(44,28,196)}<text x="142" y="51" text-anchor="middle">jdrich79.github.io</text>${shareAt(276,46)}${ring(276,46)}<text x="170" y="104" text-anchor="middle">Top of your screen</text>`),
+ steps:['Tap the <b>Share</b> button near the top right, by the web address.']},
+ app:{pic:'',steps:['You may be inside another app, such as your email. Go back to the message, press and hold the link, and choose <b>Copy Link</b>.','Open <b>Safari</b>, paste the link in the address bar, and go. The right steps will show there.'],end:1}};
+function iosSteps(kind){const L=LOOK[kind],order=['dots','bottom','top','app'],nxt=order[(order.indexOf(kind)+1)%4];
+ const all=L.end?L.steps:[...L.steps,'Scroll down and tap <b>Add to Home Screen</b>. If it’s not there, tap <b>View More</b> first.','Tap <b>Add</b>. If you see <b>Open as Web App</b>, leave it on.','Open the new <b>Songbook</b> icon on your home screen.'];
+ show('install','<h1>Add the songbook to your '+(ipad?'iPad':'iPhone')+'</h1>'+L.pic+'<ol>'+all.map((t,i)=>`<li><b>${i+1}</b><span>${t}</span></li>`).join('')+`</ol><button class="big" data-look="${nxt}">My screen looks different</button><button class="link" id="skip">Just look at the songs for now</button>`)}
 function install(){chrome();
  if(inapp)return show('install','<h1>Open this in your browser</h1><p>This app’s built-in browser can’t install the songbook. Tap the menu and choose <b>Open in '+(ios?'Safari':'Chrome')+'</b>, or go back to the text message and tap the link there.</p>'+skip);
- if(ios)return show('install','<h1>Add the songbook to your iPhone or iPad</h1><p>Three taps, then it works with no service.</p>'+steps([['share','Tap <b>Share</b>. If you don’t see it, tap the <b>⋯</b> button first.'],['add','Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.'],['fire','Go to your home screen and open the new <b>Songbook</b> icon.']])+skip);
+ if(ios)return iosSteps(otherIos||ipad?'top':safari>=26?'dots':'bottom');
  if(ask)return show('install','<h1>Get the songbook</h1><p>It’s free, and it works with no service.</p><button class="big on" id="inst">Install songbook</button>'+skip);
  show('install','<h1>Get the songbook</h1><p>'+(droid?'Three taps, then it works with no service.':'It’s made for phones and tablets. Open this link on yours, or install it here.')+'</p>'+steps([['dots','Tap the browser <b>menu</b>.'],['add','Tap <b>Add to Home screen</b> or <b>Install</b>.'],['fire','Open the new <b>Songbook</b> icon.']])+skip)}
 function code(msg){chrome();show('code',`<h1>Enter the group passcode</h1><p>It’s in the text message with the link. You need internet for this step only.</p><form id="cf"><label for="pass">Passcode</label><input id="pass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><p class="err" role="alert">${esc(msg||'')}</p><button class="big on">Download the songs</button></form>${book.songs.length?'<button class="link" id="cancel">Back to songs</button>':''}`)}
-function ready(n){show('ready',`<svg class="tick" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ff8061"/><path d="M28 52l15 15 30-34" fill="none" stroke="#2a0d05" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Ready for camp</h1><p>All ${n} songs are saved on this device. They’ll open with no service.</p><button class="big on" id="open">Open the songbook</button><p>Don’t delete the icon before the trip, or the songs go with it.</p>`)}
+function ready(n){if(ios&&!installed)return show('ready',`<h1>You can look around now</h1><p>All ${n} songs are here, but <b>this isn’t ready for camp yet</b>. An iPhone or iPad can erase songs opened this way after about a week.</p><p>Adding the icon to your home screen fixes that.</p><button class="big on" data-how>Show me how to add it</button><button class="link" id="open">Look at the songs</button>`);
+ show('ready',`<svg class="tick" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ff8061"/><path d="M28 52l15 15 30-34" fill="none" stroke="#2a0d05" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Ready for camp</h1><p>All ${n} songs are saved on this device. They’ll open with no service.</p><button class="big on" id="open">Open the songbook</button><p>Don’t delete the icon before the trip, or the songs go with it.</p>`)}
 const cleanCode=p=>p.trim().toLowerCase().replace(/\s+/g,'-');
 const makeKey=pass=>crypto.subtle.importKey('raw',new TextEncoder().encode(cleanCode(pass)),'PBKDF2',false,['deriveKey']);
 async function fetchSongs(onpart,signal){const res=await fetch('songs.enc',{cache:'no-store',signal});if(!res.ok)throw Error();
@@ -159,7 +177,7 @@ async function download(pass){let stage='net';try{
 // that has fully downloaded and opened, so no signal or a dropped signal changes nothing.
 let busy=false,lastTry=0,waiting=null;
 function note(x){if(x==='ok')put('checked',Date.now());put('state',x);status()}
-function status(){const t=get('checked',0),x=get('state','');$('off').textContent='Saved for offline.';
+function status(){$('warn').hidden=!(ios&&!installed);const t=get('checked',0),x=get('state','');$('off').textContent=ios&&!installed?'':'Saved for offline.';
  $('fresh').textContent=(book.release?'Songbook '+book.release+'. ':'')+(x==='pass'?'The group passcode has changed. Tap Get the latest songs.':x==='behind'?'Newer songs are waiting. Open this again with a good signal to get them.':x==='nokey'?'Tap Get the latest songs once to turn on automatic updates.':t?'Up to date as of '+new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'.':'')}
 function showNew(){if(waiting&&!cur){const b=waiting;waiting=null;setBook(b);status()}}
 async function refresh(){if(busy||!book.songs.length||!$('setup').hidden||navigator.onLine===false||Date.now()-lastTry<60000)return;busy=true;lastTry=Date.now();
@@ -183,7 +201,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(screen0==
 addEventListener('appinstalled',()=>{if(screen0==='install')show('done','<h1>Installed</h1><p>Now go to your home screen and open the new <b>Songbook</b> icon. You’ll enter the group passcode there.</p>'+steps([['fire','Look for this campfire icon. It can take a minute to appear.']]))});
 document.addEventListener('click',async e=>{const i=e.target.closest('button')?.id;
  if(i==='inst'&&ask){const a=ask;ask=null;a.prompt();const c=await a.userChoice.catch(()=>null);if(c?.outcome!=='accepted')install()}
- else if(i==='skip'||i==='update')code();else if(i==='cancel'||i==='open'){screen0='';$('setup').hidden=true;route();status()}});
+ else if(i==='skip'&&book.songs.length){$('setup').hidden=true;screen0='';route();status()}else if(i==='skip'||i==='update')code();else if(e.target.closest('[data-how]'))install();else if(e.target.closest('[data-look]'))iosSteps(e.target.closest('[data-look]').dataset.look);else if(i==='cancel'||i==='open'){screen0='';$('setup').hidden=true;route();status()}});
 document.addEventListener('input',e=>{if(e.target.id==='pass')document.querySelector('.err').textContent=''});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='cf')download($('pass').value)});
 addEventListener('hashchange',()=>{if($('setup').hidden){route();showNew();swap()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)awake()});
