@@ -43,7 +43,7 @@ h2{font-size:20px;margin:18px 0 4px}#more{margin:22px 0 40px;color:var(--soft)}.
 <div class="tools"><input id="q" type="search" placeholder="Song name, number or code" enterkeyhint="go" autocorrect="off" aria-label="Find a song" autocomplete="off">
 <div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="sing">Lyrics only</button><button data-mode="play">Guitar</button></div><button data-day></button></div><div id="az"></div></div>
 <h2 id="lh">All songs</h2><ul id="list"></ul>
-<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button></div></div>
+<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button><p>App version 3</p></div></div>
 </main>
 <style>
 #setup{background:var(--bg)}#setup .in{max-width:520px;padding-block:22px 40px}#setup h1{margin-top:0}#setup p{margin:0 0 16px}
@@ -149,7 +149,11 @@ async function download(pass){let stage='net';try{
  stage='app';await Promise.race([offline,new Promise((_,no)=>setTimeout(()=>no(Error()),20000))]);
  setBook(b);ready(b.songs.length)
 }catch{code({net:'Couldn’t reach the songs. Check your internet and try again.',pass:'That passcode didn’t work. Check the text message and try again.',save:'This device couldn’t save the songs. Free up some space, or turn off private browsing, and try again.',app:'The songs saved, but the app itself didn’t finish saving. Try again on Wi-Fi.'}[stage])}}
-const offline=(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready})();offline.catch(()=>{});
+const offline=(async()=>{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready})();offline.catch(()=>{});
+// When a new version of the app arrives, switch to it, but never in the middle of a song or setup.
+let fresh=false;const swap=()=>{if(fresh&&!cur&&$('setup').hidden&&!$('q').value){fresh=false;location.reload()}};
+if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{fresh=true;swap()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker?.getRegistration().then(x=>x?.update()).catch(()=>{})});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(screen0==='install')install()});
 addEventListener('appinstalled',()=>{if(screen0==='install')show('done','<h1>Installed</h1><p>Now go to your home screen and open the new <b>Songbook</b> icon. You’ll enter the group passcode there.</p>'+steps([['fire','Look for this campfire icon. It can take a minute to appear.']]))});
 document.addEventListener('click',async e=>{const i=e.target.closest('button')?.id;
@@ -157,6 +161,6 @@ document.addEventListener('click',async e=>{const i=e.target.closest('button')?.
  else if(i==='skip'||i==='update')code();else if(i==='cancel'||i==='open'){screen0='';$('setup').hidden=true;route()}});
 document.addEventListener('input',e=>{if(e.target.id==='pass')document.querySelector('.err').textContent=''});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='cf')download($('pass').value)});
-addEventListener('hashchange',()=>{if($('setup').hidden)route()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)awake()});
+addEventListener('hashchange',()=>{if($('setup').hidden){route();swap()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)awake()});
 (async()=>{let b;try{b=await db('get')}catch{}if(b){setBook(b);route();offline.then(()=>$('off').textContent='Saved for offline.',()=>{})}else if(installed)code();else install()})();
 }</script></body></html>
