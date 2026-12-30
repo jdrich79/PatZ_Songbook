@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Campfire songbook</title>
-<meta name="claude:search" content="A sing-along songbook for phones and tablets with a numbered, searchable song index. Singers see large lyrics; guitar players see chords, tab and scanned pages. Has auto-scroll, song numbers and short codes to call out, text sizing, night and day colors, and downloads once with a group passcode. Deep green with a campfire illustration.">
+<meta name="claude:search" content="A sing-along songbook for phones and tablets with a searchable A to Z song index. Singers see large lyrics; guitar players see chords, tab and scanned pages. Has auto-scroll, a short code for each song to call out, text sizing, night and day colors, and downloads once with a group passcode. Deep green with a campfire illustration.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#12302a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,7 +27,7 @@ h1{font-size:34px;line-height:1.05;margin:18px 0 4px}.sub{margin:0 0 14px;color:
 #az{display:flex;overflow-x:auto;gap:4px;margin-top:8px}#az button{flex:none;min-width:44px;padding:0}
 ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;border-bottom:1px solid var(--line);gap:8px}
 li .go{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:none;border:0;padding:10px 0;border-radius:0}
-.go span{flex:1}.go i{font-style:normal;font-weight:700;font-size:20px;color:var(--soft);min-width:2em;text-align:right}.go b{font-size:28px;min-width:1.7em;color:var(--hot);font-variant-numeric:tabular-nums}.go small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.go span{flex:1}.go b{font-size:28px;min-width:1.7em;color:var(--hot);font-variant-numeric:tabular-nums}.go small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 h2{font-size:20px;margin:18px 0 4px}#more{margin:22px 0 40px;color:var(--soft)}.file{display:inline-flex;align-items:center;color:var(--ink)}.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.file:focus-within{outline:3px solid var(--hot)}
 </style>
 <main id="home">
@@ -40,10 +40,10 @@ h2{font-size:20px;margin:18px 0 4px}#more{margin:22px 0 40px;color:var(--soft)}.
 <path d="M400 72C404 96 434 108 428 134C425 148 414 151 400 151S374 148 372 132C370 116 390 108 400 72Z" fill="#ff6b4a"/><path d="M401 108C404 122 416 126 413 140C411 149 406 151 400 151S388 148 387 139C386 129 398 124 401 108Z" fill="#ffd9a0"/>
 <path d="M362 156l76-12M362 144l76 12" stroke="#a87149" stroke-width="9" stroke-linecap="round"/></g></svg>
 <div class="in"><h1 id="name"></h1><p class="sub"><span id="count"></span> <span id="off"></span></p>
-<div class="tools"><input id="q" type="search" placeholder="Song name, number or code" enterkeyhint="go" autocorrect="off" aria-label="Find a song" autocomplete="off">
+<div class="tools"><input id="q" type="search" placeholder="Song code or name" enterkeyhint="go" autocorrect="off" aria-label="Find a song" autocomplete="off">
 <div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="sing">Lyrics only</button><button data-mode="play">Guitar</button></div><button data-day></button></div><div id="az"></div></div>
-<h2 id="lh">All songs</h2><ul id="list"></ul>
-<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button><p>App version 3</p></div></div>
+<h2 id="lh">All songs, A to Z</h2><ul id="list"></ul>
+<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button><p>App version 4</p></div></div>
 </main>
 <style>
 #setup{background:var(--bg)}#setup .in{max-width:520px;padding-block:22px 40px}#setup h1{margin-top:0}#setup p{margin:0 0 16px}
@@ -54,7 +54,7 @@ progress{width:100%;height:18px;accent-color:var(--hot)}.tick{display:block;widt
 </style>
 <main id="setup" hidden><svg class="art" viewBox="0 0 800 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#scene"/></svg><div class="in" id="step"></div></main>
 <style>
-#bar,#ctl{padding:8px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}#bar small{display:block;color:var(--soft);font-size:15px}#bar strong{flex:1;line-height:1.2;overflow-wrap:anywhere}
+#bar,#ctl{padding:8px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}#bar small{display:block;color:var(--hot);font-size:18px}#bar strong{flex:1;line-height:1.2;overflow-wrap:anywhere}
 #ctl{gap:6px;padding-inline:8px;border:0;border-top:1px solid var(--line);justify-content:center;flex-wrap:wrap;padding-bottom:max(8px,env(safe-area-inset-bottom))}#ctl button{padding:0 10px}#play{min-width:98px}
 #song .in{padding-top:18px;padding-bottom:55vh;font-size:calc(var(--fs)*1px)}.meta{font-size:15px;color:var(--soft);margin:0 0 14px}
 .v{margin:0 0 1.2em}.l{line-height:1.35;margin-bottom:.3em;padding-left:1em;text-indent:-1em}.l>*{text-indent:0}.ch{color:var(--soft);font-size:.72em;font-weight:700}
@@ -78,27 +78,29 @@ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 \n]/g,'').repla
 function check(b){if(!b||!Array.isArray(b.songs)||!b.songs.length)throw Error('no songs');const seen=new Set;
  const songs=b.songs.map((s,i)=>{const n=Number(s.number)||i+1;if(seen.has(n))throw Error('song number '+n+' is used twice');seen.add(n);
  return{number:n,title:String(s.title||'Untitled'),artist:String(s.artist||''),key:String(s.key||''),speed:Number(s.speed)||3,code:String(s.code||'').toUpperCase(),body:String(s.body||''),tab:String(s.tab||''),pages:(Array.isArray(s.pages)?s.pages:[]).filter(p=>/^data:image\/(png|jpeg|webp);base64,/.test(p))}});
- return{name:String(b.name||'Songbook'),songs}}
+ return{name:String(b.name||'Songbook'),codeset:Number(b.codeset)||0,songs}}
 const bare=t=>t.replace(/^(the|an?) /i,'').replace(/[^a-z0-9]/gi,'');
-// Short codes such as W2: first letter of the title, then its place among that letter by song number.
-function codes(songs){const used=new Set(songs.map(s=>s.code).filter(Boolean));for(const s of[...songs].sort((a,b)=>a.number-b.number)){if(s.code)continue;const c=(bare(s.title)[0]||'X').toUpperCase();let i=1;while(used.has(c+i))i++;s.code=c+i;used.add(s.code)}}
+// One short code per song, such as W2: the title's first letter, then its place under that letter.
+// The songbook file sets the codes. Files from before code set 2 get theirs here, in A to Z order.
+const byTitle=(a,b)=>bare(a.title).localeCompare(bare(b.title)),byCode=(a,b)=>a.code[0].localeCompare(b.code[0])||a.code.slice(1)-b.code.slice(1);
+function codes(b){if(b.codeset<2)for(const s of b.songs)s.code='';const used=new Set(b.songs.map(s=>s.code).filter(Boolean));for(const s of[...b.songs].sort(byTitle)){if(s.code)continue;const c=(bare(s.title)[0]||'X').toUpperCase();let i=1;while(used.has(c+i))i++;s.code=c+i;used.add(s.code)}}
 const find=n=>book.songs.find(s=>s.number===n);
-function setBook(b){book=check(b);codes(book.songs);for(const s of book.songs)s.find=norm(s.title+' '+s.artist+' '+plain(s));book.songs.sort((a,b)=>bare(a.title).localeCompare(bare(b.title)));home()}
-const li=s=>`<li><button class="go" data-n="${s.number}"><b>${s.number}</b><span>${esc(s.title)}<small>${esc(s.artist)}</small></span><i>${esc(s.code)}</i></button></li>`;
-// Best match first: exact number or code, then title starts with it, then title contains it, then lyrics.
+function setBook(b){book=check(b);codes(book);for(const s of book.songs)s.find=norm(s.title+' '+s.artist+' '+plain(s));book.songs.sort(byCode);home()}
+const li=s=>`<li><button class="go" data-n="${s.number}"><b>${esc(s.code)}</b><span>${esc(s.title)}<small>${esc(s.artist)}</small></span></button></li>`;
+// Best match first: exact code, then title starts with it, then title contains it, then lyrics.
 function search(q){const c=q.replace(/ /g,''),out=[];for(const s of book.songs){const t=norm(s.title),code=s.code.toLowerCase();
- const k=String(s.number)===c||code===c?0:/^\d+$/.test(c)?(String(s.number).startsWith(c)?1:9):t.startsWith(q)||norm(bare2(s.title)).startsWith(q)?2:t.includes(q)?3:s.find.includes(q)?4:9;if(k<9)out.push([k,s])}
+ const k=code===c?0:/^[a-z]\d+$/.test(c)?(code.startsWith(c)?1:9):t.startsWith(q)||norm(bare2(s.title)).startsWith(q)?2:t.includes(q)?3:s.find.includes(q)?4:9;if(k<9)out.push([k,s])}
  return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 const bare2=t=>t.replace(/^(the|an?) /i,'');
 function home(){if(!book.songs.length)return;const q=norm($('q').value),r=q?search(q):book.songs;
- $('name').textContent=book.name;$('count').textContent=book.songs.length+' songs.';$('lh').textContent=q?r.length+' found':'All songs';
+ $('name').textContent=book.name;$('count').textContent=book.songs.length+' songs.';$('lh').textContent=q?r.length+' found':'All songs, A to Z';
  $('list').innerHTML=r.map(li).join('')||'<li>No match. Try fewer words.</li>';
- const L=[...new Set(book.songs.map(s=>s.title[0].toUpperCase()))];$('az').hidden=book.songs.length<30||!!q;$('az').innerHTML=L.map(c=>`<button data-az="${esc(c)}">${esc(c)}</button>`).join('');chrome()}
+ const L=[...new Set(book.songs.map(s=>s.code[0]))];$('az').hidden=book.songs.length<30||!!q;$('az').innerHTML=L.map(c=>`<button data-az="${esc(c)}">${esc(c)}</button>`).join('');chrome()}
 function chrome(){document.documentElement.classList.toggle('day',day);for(const b of document.querySelectorAll('[data-mode]')){b.classList.toggle('on',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)}
  document.querySelector('[data-day]').textContent=day?'Night colors':'Day colors';document.querySelector('[data-swap]').textContent=mode==='sing'?'Guitar':'Lyrics';document.documentElement.style.setProperty('--fs',fs)}
 function line(l,ch){if(/^\{.*\}$/.test(l))return`<div class="l ch">${esc(l.slice(1,-1))}</div>`;if(!ch||!l.includes('['))return`<div class="l">${esc(l.replace(/\[[^\]]*\]/g,''))}</div>`;
  return'<div class="l">'+l.split(' ').map(w=>'<span class="w">'+w.split(/(?=\[)/).map(p=>{const m=/^\[([^\]]*)\](.*)$/.exec(p);return`<span class="s"><b>${m?esc(m[1]):''}</b>${esc(m?m[2]:p)||' '}</span>`}).join('')+'</span>').join(' ')+'</div>'}
-function draw(){const s=cur,g=mode==='play';$('ttl').innerHTML=`${esc(s.title)}<small>${s.number} · ${esc(s.code)}</small>`;const text=s.body.split(/\n\s*\n/).map(v=>'<div class="v">'+v.split('\n').map(l=>line(l,g)).join('')+'</div>').join('');
+function draw(){const s=cur,g=mode==='play';$('ttl').innerHTML=`${esc(s.title)}<small>${esc(s.code)}</small>`;const text=s.body.split(/\n\s*\n/).map(v=>'<div class="v">'+v.split('\n').map(l=>line(l,g)).join('')+'</div>').join('');
  $('body').innerHTML=`<p class="meta">${esc([s.artist,g&&s.key&&'Key of '+s.key].filter(Boolean).join(' · '))}</p>`+(g&&s.pages.length?s.pages.map((p,i)=>`<img class="pg" alt="Page ${i+1}" src="${esc(p)}">`).join(''):(g&&s.tab?`<pre tabindex="0" aria-label="Guitar tab">${esc(s.tab)}</pre>`:'')+text);
  chrome()}
 function route(){const m=/^#song-(\d+)$/.exec(location.hash);cur=m&&find(+m[1])||null;stop();$('home').hidden=!!cur;for(const i of['song','bar','ctl'])$(i).hidden=!cur;if(cur){draw();$('song').scrollTop=0;$('song').focus({preventScroll:true});awake()}else{home();lock?.release?.().catch(()=>{});lock=null}}
@@ -114,7 +116,7 @@ function setMode(m){mode=m;put('mode',m);cur?draw():chrome()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.n)location.hash='song-'+d.n;
  else if(d.mode)setMode(d.mode);else if('swap'in d)setMode(mode==='sing'?'play':'sing');else if('day'in d){day=!day;put('day',day);chrome()}
- else if(d.az){const i=book.songs.findIndex(s=>s.title[0].toUpperCase()===d.az);$('list').children[i].style.scrollMarginTop='170px';$('list').children[i].scrollIntoView()}});
+ else if(d.az){const i=book.songs.findIndex(s=>s.code[0]===d.az);$('list').children[i].style.scrollMarginTop='170px';$('list').children[i].scrollIntoView()}});
 $('q').addEventListener('input',home);$('back').onclick=()=>{$('q').value='';location.hash='songs'};$('play').onclick=toggle;$('slow').onclick=()=>speed(-1);$('fast').onclick=()=>speed(1);$('sm').onclick=()=>size(-2);$('lg').onclick=()=>size(2);
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const s=search(norm(e.target.value))[0];if(s&&e.target.value.trim()){e.target.blur();location.hash='song-'+s.number}});
 // Bluetooth page-turn pedals act as a keyboard and send these keys.
