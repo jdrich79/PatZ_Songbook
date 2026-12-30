@@ -1,4 +1,4 @@
-# Pat Z and the Crack'er Songbook
+# Pat Z and the Crack'ers Songbook
 
 A free sing-along songbook for iPhone, iPad and Android that works with no service.
 
