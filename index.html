@@ -49,7 +49,8 @@ h2{font-size:20px;margin:18px 0 4px}#more{margin:22px 0 40px;color:var(--soft)}.
 <div class="tools"><input id="q" type="search" placeholder="Song code or name" enterkeyhint="go" autocorrect="off" aria-label="Find a song" autocomplete="off">
 <div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="sing">Lyrics only</button><button data-mode="play">Guitar</button></div><button data-day></button></div><div id="az"></div></div>
 <h2 id="lh">All songs, A to Z</h2><ul id="list"></ul>
-<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button><p>App version 14</p></div></div>
+<div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button>
+<h2>My songs</h2><p id="mm" role="status"></p><div class="row"><label class="file">Load my songs<input id="own" type="file" accept=".json,.songs,application/json,text/plain,application/octet-stream"></label><button id="unown" hidden>Remove my songs</button></div><p>App version 15</p></div></div>
 </main>
 <style>
 #setup{background:var(--bg)}#setup .art{height:100px}#setup .art+.in{padding-top:14px}#setup .brand{color:var(--hot);font-weight:700;font-size:18px;margin:0 0 8px}#setup .in{max-width:520px;padding-block:22px 40px}#setup h1{margin-top:0}#setup p{margin:0 0 16px}
@@ -57,6 +58,7 @@ h2{font-size:20px;margin:18px 0 4px}#more{margin:22px 0 40px;color:var(--soft)}.
 #setup ol{list-style:none;margin:0 0 20px;padding:0}#setup li{padding:14px 0;gap:16px;font-size:19px;line-height:1.35}#setup li svg{flex:none;width:60px;height:60px;background:var(--up);border-radius:14px;padding:12px;color:var(--hot)}
 .pic{display:block;width:100%;height:auto;margin:0 0 4px}.pic text{font:600 13px system-ui,sans-serif;fill:var(--ink)}#setup li>b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--hot);color:var(--on);display:grid;place-items:center}
 #url{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}.go span{flex:1}.go em{font-style:normal;font-size:14px;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--soft)}
+.cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px 6px;margin:0 0 22px}.cds figure{margin:0;text-align:center}.cds figcaption{font-size:16px;font-weight:700;color:var(--hot)}.cds svg{width:100%;max-width:104px}.cds text{fill:currentColor;text-anchor:middle;font-family:system-ui,sans-serif}details{font-size:17px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:var(--soft)}summary::before{content:'▸';margin-right:8px}details[open] summary::before{content:'▾'}
 .ed{font-size:17px}.ed .file.on{color:var(--on)}body:has(.ed) #ctl{display:none}main:focus-visible{outline:none}.ed h2{margin-top:0}.ed .file,.ed>button{width:100%;min-height:58px;font-size:19px;font-weight:700;justify-content:center;margin:0 0 12px}.ed textarea{width:100%;min-height:200px;font:16px/1.4 inherit;font-family:inherit;color:inherit;background:var(--up);border:1px solid var(--line);border-radius:12px;padding:12px}
 .ed figure{margin:0 0 18px}.ed figure .row{margin-top:8px}.ed figure button{flex:1}.ed .ck{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:10px}.ed .ck input{width:24px;height:24px;min-height:0;accent-color:var(--hot)}#song .in.ed{font-size:17px;padding-bottom:60px}
 #good{display:flex;align-items:center;gap:14px;background:#2fbf71;color:#04220f;border-radius:16px;padding:14px 18px;margin:4px 0 18px;line-height:1.3}#good strong{display:block;font-size:24px;line-height:1.15}#good svg{flex:none;width:44px;height:44px}#fresh button{display:block;margin:8px 0 0}
@@ -98,7 +100,17 @@ const FIRST=['A1','C1','D1','H1','O1','R1','S1','W2','W3','W4','S2','J1','F1','W
 const byTitle=(a,b)=>bare(a.title).localeCompare(bare(b.title)),byCode=(a,b)=>a.code[0].localeCompare(b.code[0])||a.code.slice(1)-b.code.slice(1);
 function codes(b){if(b.codeset<2)for(const s of b.songs)s.code=FIRST[s.number-1]||'';const used=new Set(b.songs.map(s=>s.code).filter(Boolean));for(const s of[...b.songs].sort(byTitle)){if(s.code)continue;const c=(bare(s.title)[0]||'X').toUpperCase();let i=1;while(used.has(c+i))i++;s.code=c+i;used.add(s.code)}}
 const find=n=>book.songs.find(s=>s.number===n);
-function setBook(b){book=check(b);codes(book);for(const s of book.songs)s.find=norm(s.title+' '+s.artist+' '+plain(s));book.songs.sort(byCode);home()}
+function setBook(b){book=check(b);codes(book);for(const s of book.songs)s.find=norm(s.title+' '+s.artist+' '+plain(s));base=book.songs.length;for(const[i,o]of own.entries()){const s=book.songs.find(x=>x.code===o.code),t={...o,number:s?s.number:100000+i,mine:true};t.find=norm(t.title+' '+t.artist+' '+plain(t));if(s)book.songs[book.songs.indexOf(s)]=t;else book.songs.push(t)}book.songs.sort(byCode);ownNote();home()}
+// Private songs: loaded from a file the owner keeps. Stored on this device only, and never sent anywhere.
+let own=[],base=0;
+function ownNote(t){$('mm').textContent=t||(own.length?own.length+(own.length>1?' private songs are':' private song is')+' on this device only.':'Have a private song file? Load it here. It stays on this device.');$('unown').hidden=!own.length}
+function readOwn(d){if(d?.format!=='my-songs'||!Array.isArray(d.songs)||!d.songs.length)throw Error('kind');const seen=new Set;return d.songs.map(s=>{const code=String(s.code||'').toUpperCase();if(!/^[A-Z0-9]\d+$/.test(code)||seen.has(code))throw Error('code');seen.add(code);
+ return{code,title:String(s.title||'Untitled'),artist:String(s.artist||''),key:String(s.key||''),speed:Number(s.speed)||3,body:String(s.body||''),tab:String(s.tab||''),chords:(Array.isArray(s.chords)?s.chords:[]).filter(c=>/^[x\d]{6}$/.test(c?.frets)).map(c=>({name:String(c.name),frets:c.frets,fingers:String(c.fingers||'')})),pages:(Array.isArray(s.pages)?s.pages:[]).filter(p=>/^data:image\/(png|jpeg|webp);base64,/.test(p))}})}
+async function loadOwn(f){if(ios&&!installed)return ownNote('Open the songbook from its home screen icon first, then load your songs there.');ownNote('Loading…');let n;try{n=readOwn(JSON.parse(await f.text()))}catch{return ownNote('That isn’t a song file for this app. Nothing was changed.')}
+ const all=[...own.filter(o=>!n.some(x=>x.code===o.code)),...n];try{await db('put',all,'mysongs');if((await db('get',0,'mysongs'))?.length!==all.length)throw Error()}catch{return ownNote('This device couldn’t save them. It may be low on space. Nothing was changed.')}
+ navigator.storage?.persist?.().catch(()=>{});own=all;const v=await db('get').catch(()=>0);setBook(v||{name:book.name,codeset:2,release:book.release,songs:book.songs.filter(s=>!s.mine)});status();ownNote(n.length+(n.length>1?' songs':' song')+' loaded. '+own.length+' on this device, ready with no service.')}
+function diagram(c){const f=[...c.frets].map(x=>x==='x'?-1:+x),hi=Math.max(...f),lo=hi>4?Math.min(...f.filter(x=>x>0)):1,X=i=>12+i*11,Y=n=>24+(n-lo+.5)*13;let k=0;const fing=[...c.fingers];
+ return`<figure><figcaption>${esc(c.name)}</figcaption><svg viewBox="0 0 80 104" role="img" aria-label="${esc(c.name)}: ${esc([...c.frets].join(' '))}"><path d="${f.map((_,i)=>`M${X(i)} 24V89`).join('')}${[0,1,2,3,4,5].map(n=>`M12 ${24+n*13}H67`).join('')}" stroke="currentColor" opacity=".55"/>${lo===1?'<path d="M11 24H68" stroke="currentColor" stroke-width="3"/>':`<text x="5" y="34" font-size="9" text-anchor="middle">${lo}</text>`}${f.map((v,i)=>v<0?`<text x="${X(i)}" y="18" font-size="11">×</text>`:v===0?`<circle cx="${X(i)}" cy="14.5" r="3" fill="none" stroke="currentColor"/>`:`<circle cx="${X(i)}" cy="${Y(v)}" r="4.4" fill="var(--hot)"/>`+(fing[k]?`<text x="${X(i)}" y="101" font-size="10">${esc(fing[k++])}</text>`:'')).join('')}</svg></figure>`}
 // Pages people add from their own sheets. They stay in this device's database and are never sent anywhere.
 let mine=null,mineKeys=new Set(),editing=false,urls=[];
 const bareSong=s=>!s.body.trim()&&!s.pages.length,needs=s=>bareSong(s)&&!mineKeys.has(s.code);
@@ -117,12 +129,14 @@ function chrome(){document.documentElement.classList.toggle('day',day);for(const
  document.querySelector('[data-day]').textContent=day?'Night colors':'Day colors';document.querySelector('[data-swap]').textContent=mode==='sing'?'Guitar':'Lyrics';document.documentElement.style.setProperty('--fs',fs)}
 function line(l,ch){if(/^\{.*\}$/.test(l))return`<div class="l ch">${esc(l.slice(1,-1))}</div>`;if(!ch||!l.includes('['))return`<div class="l">${esc(l.replace(/\[[^\]]*\]/g,''))}</div>`;
  return'<div class="l">'+l.split(' ').map(w=>'<span class="w">'+w.split(/(?=\[)/).map(p=>{const m=/^\[([^\]]*)\](.*)$/.exec(p);return`<span class="s"><b>${m?esc(m[1]):''}</b>${esc(m?m[2]:p)||' '}</span>`}).join('')+'</span>').join(' ')+'</div>'}
-const words=(t,g)=>t.split(/\n\s*\n/).map(v=>'<div class="v">'+v.split('\n').map(l=>line(l,g)).join('')+'</div>').join('');
+// Lyrics view leaves out lines that hold only chords, and sections with nothing to sing.
+const sung=t=>t.split(/\n\s*\n/).map(v=>{const a=v.split('\n'),b=a.filter(l=>!l.includes('[')||l.replace(/\[[^\]]*\]/g,'').trim());return b.length<a.length&&b.every(l=>/^\{/.test(l))?'':b.join('\n')}).filter(Boolean).join('\n\n');
+const words=(t,g)=>(g?t:sung(t)).split(/\n\s*\n/).map(v=>'<div class="v">'+v.split('\n').map(l=>line(l,g)).join('')+'</div>').join('');
 const clearUrls=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]},pic=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
 function draw(){const s=cur,g=mode==='play',own=mine?.pages?.length?mine.pages:null,text=s.body.trim()?s.body:mine?.words||'';$('ttl').innerHTML=`${esc(s.title)}<small>${esc(s.code)}</small>`;clearUrls();$('ctl').hidden=editing;$('body').classList.toggle('ed',editing);chrome();if(editing)return edit();
  const sheets=(own?own.map(pic):s.pages).map((p,i)=>`<img class="pg" alt="Page ${i+1}" src="${esc(p)}">`).join(''),tabs=s.tab?`<pre tabindex="0" aria-label="Guitar tab">${esc(s.tab)}</pre>`:'';
- const main=g?(sheets||tabs+words(text,true)):(text?words(text,false):sheets);
- $('body').innerHTML=`<p class="meta">${esc([s.artist,g&&s.key&&'Key of '+s.key].filter(Boolean).join(' · '))}</p>`+(main&&(text||sheets)?main:`<h2>Your pages aren’t here yet</h2><p class="meta">Everyone’s code for this song is ${esc(s.code)}. Add photos of your own sheet and they’ll stay on this device, ready with no service.</p>`)+(bareSong(s)?`<button id="edit" class="${main?'':'on'}">${mine?'Edit my pages':'Add my pages'}</button>`:'')}
+ const main=s.mine&&text?(g&&s.chords.length?`<div class="cds">${s.chords.map(diagram).join('')}</div>`:'')+(g?tabs:'')+words(text,g)+(g&&sheets?`<details><summary>Original sheet</summary>${sheets}</details>`:''):g?(sheets||tabs+words(text,true)):(text?words(text,false):sheets);
+ $('body').innerHTML=`<p class="meta">${esc([s.artist,g&&s.key&&(s.mine?s.key:'Key of '+s.key)].filter(Boolean).join(' · '))}</p>`+(main&&(text||sheets)?main:`<h2>Your pages aren’t here yet</h2><p class="meta">Everyone’s code for this song is ${esc(s.code)}. Add photos of your own sheet and they’ll stay on this device, ready with no service.</p>`)+(bareSong(s)?`<button id="edit" class="${main?'':'on'}">${mine?'Edit my pages':'Add my pages'}</button>`:'')}
 function edit(){const p=mine?.pages||[];if(ios&&!installed){$('body').innerHTML='<h2>Open the Songbook icon first</h2><p>On an iPhone or iPad, pages added in the browser can be erased. Open the songbook from its home screen icon, then add them there.</p><button id="done">Back</button>';return}
  $('body').innerHTML=`<h2>My pages for ${esc(cur.title)}</h2><p class="meta">These stay on this device only.</p>${p.map((b,i)=>`<figure><img class="pg" alt="Page ${i+1}" src="${pic(b)}"><div class="row">${i?`<button data-up="${i}">Move up</button>`:''}<button data-turn="${i}">Turn</button><button data-cut="${i}">Remove</button></div></figure>`).join('')}
  <label class="file on">${p.length?'Add another page':'Take or choose photos'}<input id="shots" type="file" accept="image/*" multiple></label><label class="ck"><input id="clean" type="checkbox" ${get('clean',true)?'checked':''}>Whiten the paper on new photos</label><p id="em" role="status"></p>
@@ -139,9 +153,10 @@ async function prep(f,clean){const i=await open1(f),k=Math.min(1,2000/Math.max(i
  for(let j=0;j<n;j++){const q=y[j]/Math.max(40,l[j*4]),o=q>.86?255:q<.35?0:(q-.35)/.51*255;p[j*4]=p[j*4+1]=p[j*4+2]=o}x.putImageData(d,0,0);return jpg(c)}
 async function turn(b){const i=await open1(b),c=document.createElement('canvas');c.width=i.naturalHeight;c.height=i.naturalWidth;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(i,0,0);return jpg(c)}
 const slot=()=>mine||(mine={pages:[],words:''});
-document.addEventListener('change',async e=>{if(e.target.id==='clean')put('clean',e.target.checked);if(e.target.id==='mw'){slot().words=e.target.value;keep()}
+document.addEventListener('change',async e=>{if(e.target.id==='own'){const f=e.target.files[0];if(f)await loadOwn(f);e.target.value='';return}if(e.target.id==='clean')put('clean',e.target.checked);if(e.target.id==='mw'){slot().words=e.target.value;keep()}
  if(e.target.id!=='shots')return;const fs=[...e.target.files],song=cur,c=$('clean').checked,got=[];let bad=0;for(const[i,f]of fs.entries()){$('em').textContent=`Getting page ${i+1} of ${fs.length} ready…`;try{got.push(await prep(f,c))}catch{bad++}if(cur!==song)return}
  slot().words=$('mw').value;mine.pages.push(...got);const ok=await keep();if(cur!==song)return;if(ok)draw();if(bad&&$('em'))$('em').textContent=bad+' photo'+(bad>1?'s':'')+' couldn’t be opened. Try a JPG or a screenshot.'});
+$('unown').onclick=async e=>{const b=e.currentTarget;if(b.textContent==='Remove my songs'){b.textContent='Tap again to remove';setTimeout(()=>b.textContent='Remove my songs',4000);return}b.textContent='Remove my songs';try{await db('delete',0,'mysongs')}catch{return}own=[];const v=await db('get').catch(()=>0);if(v)setBook(v);status();ownNote('Your private songs were removed from this device.')};
 document.addEventListener('click',async e=>{const b=e.target.closest('#body button');if(!b||!cur)return;const d=b.dataset;
  if(b.id==='edit'){editing=true;draw();$('song').scrollTop=0}
  else if(b.id==='done'){if($('mw')){slot().words=$('mw').value;if(!await keep())return;if(!mineKeys.has(cur.code))mine=null}editing=false;draw();$('song').scrollTop=0}
@@ -223,7 +238,7 @@ async function download(pass){let stage='net';try{
 let busy=false,lastTry=0,waiting=null;
 function note(x){if(x==='ok')put('checked',Date.now());put('state',x);status()}
 // "Ready for camp" shows only in the installed app, after checking that the app and the songs are really stored.
-async function stored(){try{const v=await db('get'),page=await caches.match('index.html');return!!(page&&v?.songs?.length===book.songs.length&&navigator.serviceWorker?.controller)}catch{return false}}
+async function stored(){try{const v=await db('get'),page=await caches.match('index.html');return!!(page&&v?.songs?.length===base&&navigator.serviceWorker?.controller)}catch{return false}}
 async function status(){const t=get('checked',0),x=get('state',''),n=book.songs.length,wait=book.songs.filter(needs).length,ok=await stored();
  $('good').hidden=!(installed&&ok);$('gt').textContent=wait?`${n-wait} songs are saved and work with no service. ${wait} need${wait>1?'':'s'} your own pages.`:`All ${n} songs are saved. Works with no service.`;
  $('warn').hidden=installed&&ok;
@@ -259,5 +274,5 @@ document.addEventListener('click',async e=>{const i=e.target.closest('button')?.
 document.addEventListener('input',e=>{if(e.target.id==='pass')document.querySelector('.err').textContent=''});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='cf')download($('pass').value)});
 addEventListener('hashchange',()=>{if($('setup').hidden){route();showNew();swap()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)awake()});
-(async()=>{let b;try{b=await db('get')}catch{}await loadKeys();if(b){setBook(b);route();offline.then(()=>{status();refresh()},()=>{status();refresh()})}else if(installed)code();else install()})();
+(async()=>{let b;try{b=await db('get')}catch{}await loadKeys();try{own=await db('get',0,'mysongs')||[]}catch{}if(b){setBook(b);route();offline.then(()=>{status();refresh()},()=>{status();refresh()})}else if(installed)code();else install()})();
 }</script></body></html>
