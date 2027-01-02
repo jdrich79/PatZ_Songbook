@@ -47,10 +47,10 @@ h2{font-size:20px;margin:18px 0 4px}#more{margin:22px 0 40px;color:var(--soft)}.
 <div id="warn" hidden><strong><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4L42 39H2Z" fill="#1d1600" stroke="#1d1600" stroke-width="4" stroke-linejoin="round"/><path d="M22 16v11M22 33v.01" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/></svg><span id="wh"></span></strong><span id="wt"></span><button data-how id="wb"></button></div>
 <div id="good" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#04220f"/><path d="M12 23l7 7 13-15" fill="none" stroke="#2fbf71" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Ready for camp</strong><span id="gt"></span></span></div>
 <div class="tools"><input id="q" type="search" placeholder="Song code or name" enterkeyhint="go" autocorrect="off" aria-label="Find a song" autocomplete="off">
-<div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="sing">Lyrics only</button><button data-mode="play">Guitar</button></div><button data-day></button></div><div id="az"></div></div>
+<div class="row"><div class="seg" role="group" aria-label="View"><button data-mode="sing">Lyrics</button><button data-mode="play">Chords</button><button data-mode="sheet">Sheet</button></div><button data-day></button></div><div id="az"></div></div>
 <h2 id="lh">All songs, A to Z</h2><ul id="list"></ul>
 <div id="more"><p id="msg" role="status"></p><button id="update">Get the latest songs</button>
-<h2>My songs</h2><p id="mm" role="status"></p><div class="row"><label class="file">Load my songs<input id="own" type="file" accept=".json,.songs,application/json,text/plain,application/octet-stream"></label><button id="unown" hidden>Remove my songs</button></div><p>App version 15</p></div></div>
+<h2>My songs</h2><p id="mm" role="status"></p><div class="row"><label class="file">Load my songs<input id="own" type="file" accept=".json,.songs,application/json,text/plain,application/octet-stream"></label><button id="unown" hidden>Remove my songs</button></div><p>App version 16</p></div></div>
 </main>
 <style>
 #setup{background:var(--bg)}#setup .art{height:100px}#setup .art+.in{padding-top:14px}#setup .brand{color:var(--hot);font-weight:700;font-size:18px;margin:0 0 8px}#setup .in{max-width:520px;padding-block:22px 40px}#setup h1{margin-top:0}#setup p{margin:0 0 16px}
@@ -74,9 +74,10 @@ progress{width:100%;height:18px;accent-color:var(--hot)}.tick{display:block;widt
 .v{margin:0 0 1.2em}.l{line-height:1.35;margin-bottom:.3em;padding-left:1em;text-indent:-1em}.l>*{text-indent:0}.ch{color:var(--soft);font-size:.72em;font-weight:700}
 .w,.s{display:inline-block;white-space:pre}.w{vertical-align:bottom}.s b{display:block;color:var(--hot);font-size:.78em;line-height:1.15;height:1.15em;padding-right:.25em}
 pre{font:14px/1.3 ui-monospace,Menlo,monospace;overflow-x:auto;background:var(--up);padding:14px;border-radius:12px;margin:0 0 20px}
+.seg button:disabled{opacity:.35;cursor:default}#bar{flex-wrap:wrap}#views{flex:1 1 300px;max-width:420px;margin-left:auto}#song .in.sheet{max-width:1400px;padding-inline:0;padding-top:0;overflow-x:auto}.sheet .meta{display:none}.sheet #edit{margin:16px}.sheet .pg{width:var(--z);max-width:none}.sheet.ed{padding-inline:16px}
 .pg{display:block;width:100%;margin-bottom:14px;background:#fff}
 </style>
-<div id="bar" hidden><button id="back">Songs</button><strong id="ttl"></strong><button data-swap></button></div>
+<div id="bar" hidden><button id="back">Songs</button><strong id="ttl"></strong><div class="seg" id="views" role="group" aria-label="View"><button data-mode="sing">Lyrics</button><button data-mode="play">Chords</button><button data-mode="sheet">Sheet</button></div></div>
 <main id="song" hidden tabindex="-1"><div class="in" id="body"></div></main>
 <div id="ctl" hidden><button id="play">Scroll</button><button id="slow" aria-label="Scroll slower">Slow</button><button id="fast" aria-label="Scroll faster">Fast</button><button id="sm" aria-label="Smaller text">A−</button><button id="lg" aria-label="Larger text">A+</button></div>
 <script>{
@@ -125,18 +126,23 @@ function home(){if(!book.songs.length)return;const q=norm($('q').value),r=q?sear
  $('count').textContent=book.songs.length+' songs.';$('lh').textContent=q?r.length+' found':'All songs, A to Z';
  $('list').innerHTML=r.map(li).join('')||`<li>${/^[a-z] ?\d+$/.test(q)?esc(q.replace(' ','').toUpperCase())+' isn’t in the songbook on this device. If others have it, tap Get the latest songs next time you’re online.':'No match. Try fewer words.'}</li>`;
  const L=[...new Set(book.songs.map(s=>s.code[0]))];$('az').hidden=book.songs.length<30||!!q;$('az').innerHTML=L.map(c=>`<button data-az="${esc(c)}">${esc(c)}</button>`).join('');chrome()}
-function chrome(){document.documentElement.classList.toggle('day',day);for(const b of document.querySelectorAll('[data-mode]')){b.classList.toggle('on',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)}
- document.querySelector('[data-day]').textContent=day?'Night colors':'Day colors';document.querySelector('[data-swap]').textContent=mode==='sing'?'Guitar':'Lyrics';document.documentElement.style.setProperty('--fs',fs)}
+function chrome(){document.documentElement.classList.toggle('day',day);for(const b of document.querySelectorAll('#home [data-mode]')){b.classList.toggle('on',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)}
+ document.querySelector('[data-day]').textContent=day?'Night colors':'Day colors';document.documentElement.style.setProperty('--fs',fs);document.documentElement.style.setProperty('--z',zoom+'%')}
 function line(l,ch){if(/^\{.*\}$/.test(l))return`<div class="l ch">${esc(l.slice(1,-1))}</div>`;if(!ch||!l.includes('['))return`<div class="l">${esc(l.replace(/\[[^\]]*\]/g,''))}</div>`;
  return'<div class="l">'+l.split(' ').map(w=>'<span class="w">'+w.split(/(?=\[)/).map(p=>{const m=/^\[([^\]]*)\](.*)$/.exec(p);return`<span class="s"><b>${m?esc(m[1]):''}</b>${esc(m?m[2]:p)||' '}</span>`}).join('')+'</span>').join(' ')+'</div>'}
 // Lyrics view leaves out lines that hold only chords, and sections with nothing to sing.
 const sung=t=>t.split(/\n\s*\n/).map(v=>{const a=v.split('\n'),b=a.filter(l=>!l.includes('[')||l.replace(/\[[^\]]*\]/g,'').trim());return b.length<a.length&&b.every(l=>/^\{/.test(l))?'':b.join('\n')}).filter(Boolean).join('\n\n');
 const words=(t,g)=>(g?t:sung(t)).split(/\n\s*\n/).map(v=>'<div class="v">'+v.split('\n').map(l=>line(l,g)).join('')+'</div>').join('');
 const clearUrls=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]},pic=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
-function draw(){const s=cur,g=mode==='play',own=mine?.pages?.length?mine.pages:null,text=s.body.trim()?s.body:mine?.words||'';$('ttl').innerHTML=`${esc(s.title)}<small>${esc(s.code)}</small>`;clearUrls();$('ctl').hidden=editing;$('body').classList.toggle('ed',editing);chrome();if(editing)return edit();
+let seen='sing';
+function draw(){const s=cur,own=mine?.pages?.length?mine.pages:null,text=s.body.trim()?s.body:mine?.words||'';$('ttl').innerHTML=`${esc(s.title)}<small>${esc(s.code)}</small>`;clearUrls();$('ctl').hidden=editing;$('body').classList.toggle('ed',editing);$('body').classList.remove('sheet');$('views').hidden=editing;chrome();if(editing)return edit();
  const sheets=(own?own.map(pic):s.pages).map((p,i)=>`<img class="pg" alt="Page ${i+1}" src="${esc(p)}">`).join(''),tabs=s.tab?`<pre tabindex="0" aria-label="Guitar tab">${esc(s.tab)}</pre>`:'';
- const main=s.mine&&text?(g&&s.chords.length?`<div class="cds">${s.chords.map(diagram).join('')}</div>`:'')+(g?tabs:'')+words(text,g)+(g&&sheets?`<details><summary>Original sheet</summary>${sheets}</details>`:''):g?(sheets||tabs+words(text,true)):(text?words(text,false):sheets);
- $('body').innerHTML=`<p class="meta">${esc([s.artist,g&&s.key&&(s.mine?s.key:'Key of '+s.key)].filter(Boolean).join(' · '))}</p>`+(main&&(text||sheets)?main:`<h2>Your pages aren’t here yet</h2><p class="meta">Everyone’s code for this song is ${esc(s.code)}. Add photos of your own sheet and they’ll stay on this device, ready with no service.</p>`)+(bareSong(s)?`<button id="edit" class="${main?'':'on'}">${mine?'Edit my pages':'Add my pages'}</button>`:'')}
+ // A view the song doesn't have is dimmed, and the closest one it does have is shown instead.
+ const can={sing:!!text,play:!!(text||s.tab||s.chords?.length),sheet:!!sheets},v=seen=[mode,...({sing:['play','sheet'],play:['sing','sheet'],sheet:['play','sing']}[mode]||[])].find(m=>can[m])||mode,g=v==='play';
+ for(const b of document.querySelectorAll('#views button')){const m=b.dataset.mode;b.disabled=!can[m];b.classList.toggle('on',m===v&&can[m]);b.setAttribute('aria-pressed',m===v)}
+ $('body').classList.toggle('sheet',v==='sheet');
+ const main=v==='sheet'?sheets:(g&&s.chords?.length?`<div class="cds">${s.chords.map(diagram).join('')}</div>`:'')+(g?tabs:'')+words(text,g);
+ $('body').innerHTML=`<p class="meta">${esc([s.artist,g&&s.key&&(s.mine?s.key:'Key of '+s.key)].filter(Boolean).join(' · '))}</p>`+(Object.values(can).some(Boolean)?main:`<h2>Your pages aren’t here yet</h2><p class="meta">Everyone’s code for this song is ${esc(s.code)}. Add photos of your own sheet and they’ll stay on this device, ready with no service.</p>`)+(bareSong(s)?`<button id="edit" class="${mine?'':'on'}">${mine?'Edit my pages':'Add my pages'}</button>`:'')}
 function edit(){const p=mine?.pages||[];if(ios&&!installed){$('body').innerHTML='<h2>Open the Songbook icon first</h2><p>On an iPhone or iPad, pages added in the browser can be erased. Open the songbook from its home screen icon, then add them there.</p><button id="done">Back</button>';return}
  $('body').innerHTML=`<h2>My pages for ${esc(cur.title)}</h2><p class="meta">These stay on this device only.</p>${p.map((b,i)=>`<figure><img class="pg" alt="Page ${i+1}" src="${pic(b)}"><div class="row">${i?`<button data-up="${i}">Move up</button>`:''}<button data-turn="${i}">Turn</button><button data-cut="${i}">Remove</button></div></figure>`).join('')}
  <label class="file on">${p.length?'Add another page':'Take or choose photos'}<input id="shots" type="file" accept="image/*" multiple></label><label class="ck"><input id="clean" type="checkbox" ${get('clean',true)?'checked':''}>Whiten the paper on new photos</label><p id="em" role="status"></p>
@@ -171,11 +177,12 @@ function stop(){run=false;$('play').classList.remove('on');label()}
 function tick(t){if(!run)return;const e=$('song');if(Math.abs(e.scrollTop-pos)>3)pos=e.scrollTop;pos+=Math.min(t-last,100)/1000*spd()*7;last=t;e.scrollTop=pos;if(e.scrollTop+e.clientHeight>=e.scrollHeight-1)return stop();requestAnimationFrame(tick)}
 function toggle(){if(run)return stop();run=true;pos=$('song').scrollTop;last=performance.now();$('play').classList.add('on');label();requestAnimationFrame(tick)}
 function speed(d){speeds[cur.code]=Math.max(1,Math.min(12,spd()+d));put('speeds',speeds);label()}
-function size(d){fs=Math.max(16,Math.min(48,fs+d));put('fs',fs);chrome()}
+let zoom=get('zoom',100);
+function size(d){if(cur&&seen==='sheet'){zoom=Math.max(100,Math.min(300,zoom+d*12.5));put('zoom',zoom);return chrome()}fs=Math.max(16,Math.min(48,fs+d));put('fs',fs);chrome()}
 function setMode(m){mode=m;put('mode',m);cur?draw():chrome()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.n)location.hash='song-'+d.n;
- else if(d.mode)setMode(d.mode);else if('swap'in d)setMode(mode==='sing'?'play':'sing');else if('day'in d){day=!day;put('day',day);chrome()}
+ else if(d.mode)setMode(d.mode);else if('day'in d){day=!day;put('day',day);chrome()}
  else if(d.az){const i=book.songs.findIndex(s=>s.code[0]===d.az);$('list').children[i].style.scrollMarginTop='170px';$('list').children[i].scrollIntoView()}});
 $('q').addEventListener('input',home);$('back').onclick=()=>{$('q').value='';location.hash='songs'};$('play').onclick=toggle;$('slow').onclick=()=>speed(-1);$('fast').onclick=()=>speed(1);$('sm').onclick=()=>size(-2);$('lg').onclick=()=>size(2);
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const s=search(norm(e.target.value))[0];if(s&&e.target.value.trim()){e.target.blur();location.hash='song-'+s.number}});
